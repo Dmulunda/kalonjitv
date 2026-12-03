@@ -11,8 +11,19 @@ Scannez `kalonjitv-qr.png` avec l'appareil photo du téléphone pour ouvrir le s
 - **Android (Chrome)** : ouvrir le site, toucher « Installer l'application » (ou menu ⋮ → *Installer l'application*).
 - **iPhone (Safari)** : ouvrir le site, toucher *Partager* → *Sur l'écran d'accueil* → *Ajouter*.
 
+## Espace admin (ajouter photos, articles, émissions)
+Ouvrir **https://dmulunda.github.io/kalonjitv/admin.html** (lien « Espace admin » en bas du site).
+
+Première fois : créer une clé d'accès GitHub
+1. github.com → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
+2. Repository access : *Only select repositories* → **kalonjitv**
+3. Permissions → Repository permissions → **Contents : Read and write**
+4. Copier la clé et la coller dans la page admin (elle reste sur l'appareil, ne la partagez pas)
+
+Chaque modification est publiée sur le site en environ une minute.
+
 ## Modifier le contenu
-Tout le contenu à changer se trouve en haut du script dans `index.html` :
+Le contenu est dans `content.json` (géré par l'espace admin) :
 - `SOCIAL` — liens des réseaux sociaux (ajouter le WhatsApp ici)
 - `VIDEOS` — liste des dernières émissions
 - `ARTICLES` — articles et idées

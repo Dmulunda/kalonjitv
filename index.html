@@ -136,6 +136,9 @@ h2{color:var(--ink)}h2::after{content:"";display:block;width:64px;height:5px;bac
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
 .ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:radial-gradient(ellipse at 70% 20%,#16308f,#05070d 75%);color:#fff;margin:0;box-shadow:inset 0 0 0 6px var(--gold)}
 .ph img{width:100%;height:100%;object-fit:cover}
+button.ph{border:0;padding:0;cursor:zoom-in;font:inherit;text-align:start}
+.lb img{display:block;max-width:100%;max-height:75vh;margin:0 auto 12px}
+.gempty{grid-column:1/-1;color:var(--mut);padding:18px;border:2px dashed var(--line);border-radius:12px;text-align:center}
 .ph .ic{position:absolute;inset:0;margin:auto;width:38%;opacity:.55;--lf:var(--gold);--kf:var(--green)}
 .ph figcaption{position:absolute;left:6px;right:6px;bottom:6px;padding:8px 10px;font-size:13px;background:linear-gradient(transparent,#000c)}
 .ph.add{display:grid;place-items:center;border:2px dashed var(--gold);box-shadow:none;background:transparent;color:var(--gtext);cursor:pointer;font:700 15px Roboto,Arial,sans-serif}
@@ -253,8 +256,7 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
   <div class="two">
     <div>
       <div class="player" id="player"><span>Choisissez une archive dans la liste</span></div>
-      <div class="drop" id="vdrop" tabindex="0" role="button">Déposez un fichier vidéo ici, ou cliquez pour en choisir un<input type="file" id="vfile" accept="video/*" multiple hidden></div>
-      <p class="note">Aperçu : un fichier ajouté ici se lit dans votre navigateur. Sur le site en ligne, il sera envoyé vers le stockage d'archives.</p>
+      <p class="note">Les archives vidéo seront ajoutées ici depuis l'espace admin.</p>
     </div>
     <div>
       <h3>Archives</h3>
@@ -268,21 +270,13 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
   <h2>Galerie</h2>
   <p class="lead">Les photos et documents qui ne peuvent pas passer sur YouTube : preuves, images de terrain, documents officiels.</p>
   <div class="gal" id="gal"></div>
-  <input type="file" id="pfile" accept="image/*" multiple hidden>
-  <p class="note">Cases d'exemple. Ajoutez vos images avec la case « + Ajouter des photos ».</p>
+
 </div></section>
 
 <section class="band" id="articles" style="background:var(--card)"><div class="wrap">
   <h2>Articles &amp; idées</h2>
   <p class="lead">Des textes plus longs que les vidéos : analyses, propositions et réflexions à partager.</p>
   <div class="arts" id="arts"></div>
-  <p class="note">Les deux premiers textes sont des exemples à remplacer.</p>
-  <form class="write" id="wform">
-    <h3>Écrire un article ou une idée</h3>
-    <input id="wt" required placeholder="Titre" aria-label="Titre">
-    <textarea id="wb" required rows="6" placeholder="Votre texte…" aria-label="Texte"></textarea>
-    <div class="row"><label><input type="radio" name="k" value="Article" checked> Article</label><label><input type="radio" name="k" value="Idée"> Idée</label><button class="btn gold" type="submit">Publier</button></div>
-  </form>
 </div></section>
 
 <section class="band app" id="application"><div class="wrap two">
@@ -314,49 +308,22 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
   </form>
 </div></section>
 
-<footer><div class="wrap"><a class="brand" href="#accueil"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ktv"/></svg>KALONJI TV</a><span>© KALONJI TV · Pour l'amour du Congo et des Congolais</span></div></footer>
+<footer><div class="wrap"><a class="brand" href="#accueil"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ktv"/></svg>KALONJI TV</a><span>© KALONJI TV · Pour l'amour du Congo et des Congolais · <a href="admin.html">Espace admin</a></span></div></footer>
 
 <button class="btn gold install" id="inst" type="button">Installer l'application</button>
 <dialog id="ios"><article><button class="x" id="iosx">Fermer</button><h3>Installer sur iPhone</h3>
 <p>Dans Safari :</p><ol class="steps"><li>Touchez le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisissez <b>Sur l'écran d'accueil</b>.</li><li>Touchez <b>Ajouter</b>. L'icône KALONJI TV apparaît avec vos applications.</li></ol></article></dialog>
 <dialog id="dlg"><article><button class="x" id="dx">Fermer</button><div id="dbody"></div></article></dialog>
 
+<script type="application/json" id="seed">{"social": [{"n": "YouTube", "h": "@KALONJITV", "f": "274K abonnés", "u": "https://www.youtube.com/@KALONJITV"}, {"n": "Facebook", "h": "Kalonji TV", "f": "220K abonnés", "u": "https://www.facebook.com/KalonjiTV"}, {"n": "TikTok", "h": "@kalonjitv", "f": "171K abonnés", "u": "https://www.tiktok.com/@kalonjitv"}, {"n": "X", "h": "@KalonjiTV", "f": "15,6K abonnés", "u": "https://x.com/KalonjiTV"}, {"n": "Instagram", "h": "@kalonjitv", "f": "", "u": "https://www.instagram.com/kalonjitv/"}, {"n": "WhatsApp", "h": "Numéro à ajouter", "f": "", "u": ""}], "videos": [{"id": "lMyer7TolHg", "t": "URGENT : BITALE SOUS LE CONTRÔLE DE FARDC ET WAZALENDO. NOUS SOMMES À CHIVANGA !", "d": "Direct", "v": "4,9K en direct", "p": "3 déc. 2026"}, {"id": "v5KDOd99rXQ", "t": "URGENT : QU'EST-CE QUI FAIT AFFAIBLIR LE CONGO ET PARLONS DE SES DIFFICULTÉS ?", "d": "1:54:01", "v": "44K", "p": "2 déc. 2026"}, {"id": "HB_JKG_PH2g", "t": "URGENT : KABILA DANS SA PHASE FINALE AVANT SA DISPARITION !!", "d": "2:02:01", "v": "63K", "p": "1er déc. 2026"}, {"id": "VDXkx1m5Dno", "t": "URGENT : QU'EST-CE QUI ARRIVE À LUVUNGI ? LA COMMANDE DE L'ARMÉE DOIT CHANGER !", "d": "1:49:51", "v": "46K", "p": "30 nov. 2026"}, {"id": "Z_m_ippFbvs", "t": "URGENT : COMMENT RÉAGIR POUR FAIRE RESPECTER LE CONGO !", "d": "1:53:56", "v": "50K", "p": "29 nov. 2026"}, {"id": "7jJBx6ATUUY", "t": "URGENT : BUNYAKIRI AUX FARDC ! LA DIPLOMATIE (OUVERTE, SECRÈTE ET LA GUERRE)", "d": "1:49:11", "v": "44K", "p": "28 nov. 2026"}, {"id": "3T4dmtu1QmE", "t": "URGENT : L'OUGANDA EST AUSSI NOTRE ENNEMI. IL FAUT LES ARRESTATIONS !!", "d": "2:00:26", "v": "47K", "p": "27 nov. 2026"}, {"id": "4SrCjt8IK00", "t": "URGENT : EST-CE QUE LE CONGO A ATTEINT SA LIGNE ROUGE ?", "d": "1:55:51", "v": "53K", "p": "26 nov. 2026"}, {"id": "XcsPj6T9Mlg", "t": "URGENT : IL N'Y AURA PAS DE DIALOGUE SELON LES SUPPLÉTIFS RWANDAIS !", "d": "2:18:16", "v": "59K", "p": "25 nov. 2026"}, {"id": "ulwsr5m7eCE", "t": "URGENT : POURQUOI MUHOOZI ENVOIE UN SIGNAL JAUNE À TSHISEKEDI !", "d": "2:15:01", "v": "60K", "p": "24 nov. 2026"}, {"id": "4Bn6IgrVF-U", "t": "URGENT : LE COMPLOT DE L'IMPRODUCTION DÉTRUIT LE CONGOLAIS !", "d": "2:31:21", "v": "40K", "p": "23 nov. 2026"}, {"id": "Coi-adGSlaw", "t": "URGENT : QUE CACHE LA RENCONTRE ENTRE RUTO ET TSHISEKEDI CHEZ SASSOU ?", "d": "2:15:06", "v": "66K", "p": "22 nov. 2026"}, {"id": "vO8ufQ_6STQ", "t": "URGENT : FINALEMENT KABILA NE PARVIENT PLUS ET CHERCHE LE DIALOGUE !", "d": "2:15:36", "v": "65K", "p": "21 nov. 2026"}, {"id": "psNQ1FGgAqM", "t": "URGENT : LE M23 SERA LA CLEF DE LA MORT DE KAGAME ET KABILA !", "d": "2:08:01", "v": "58K", "p": "20 nov. 2026"}, {"id": "CD3GTFYf-xM", "t": "URGENT : LE GOUVERNEMENT QUI ARRIVE ! TSHISEKEDI AZA YUMA TEE !", "d": "1:29:52", "v": "79K", "p": "5 août 2025"}, {"id": "4Tf-ZICg5Ro", "t": "IL EST IMPÉRATIF DE REMPLACER LA CONSTITUTION !!!", "d": "1:47:16", "v": "49K", "p": "26 oct. 2024"}], "articles": [{"k": "Article", "t": "Pourquoi parler d'une nouvelle constitution ?", "b": "Résumé écrit de la série d'émissions d'octobre 2024 sur la constitution : les arguments présentés, les questions du public et les points à suivre.\n\nRemplacez ce texte par votre article.", "date": "2026-12-03"}, {"k": "Idée", "t": "Un changement de mentalité commence par chacun", "b": "Une idée courte à partager avec la communauté, à discuter en commentaire ou dans la prochaine émission.\n\nRemplacez ce texte par votre idée.", "date": "2026-12-03"}], "gallery": []}</script>
 <script>
 {
 /* ---------- CONFIG : à modifier ---------- */
 const CHANNEL_ID='UCvR3Xm4lGRN0cYNV1bCI_qA';
 const SITE_DOMAIN='kalonjitv.com'; /* le lecteur du direct s'affiche sur ce domaine et sur GitHub Pages */
-const SOCIAL=[
-  {n:'YouTube',h:'@KALONJITV',f:'274K abonnés',u:'https://www.youtube.com/@KALONJITV'},
-  {n:'Facebook',h:'Kalonji TV',f:'220K abonnés',u:'https://www.facebook.com/KalonjiTV'},
-  {n:'TikTok',h:'@kalonjitv',f:'171K abonnés',u:'https://www.tiktok.com/@kalonjitv'},
-  {n:'X',h:'@KalonjiTV',f:'15,6K abonnés',u:'https://x.com/KalonjiTV'},
-  {n:'Instagram',h:'@kalonjitv',f:'',u:'https://www.instagram.com/kalonjitv/'},
-  {n:'WhatsApp',h:'Numéro à ajouter',f:'',u:''}
-];
-/* Dernières émissions (direct du 3 déc. 2026 en tête) */
-const VIDEOS=[
- ['lMyer7TolHg',"URGENT : BITALE SOUS LE CONTRÔLE DE FARDC ET WAZALENDO. NOUS SOMMES À CHIVANGA !",'Direct','4,9K en direct','3 déc. 2026'],
- ['v5KDOd99rXQ',"URGENT : QU'EST-CE QUI FAIT AFFAIBLIR LE CONGO ET PARLONS DE SES DIFFICULTÉS ?",'1:54:01','44K','2 déc. 2026'],
- ['HB_JKG_PH2g',"URGENT : KABILA DANS SA PHASE FINALE AVANT SA DISPARITION !!",'2:02:01','63K','1er déc. 2026'],
- ['VDXkx1m5Dno',"URGENT : QU'EST-CE QUI ARRIVE À LUVUNGI ? LA COMMANDE DE L'ARMÉE DOIT CHANGER !",'1:49:51','46K','30 nov. 2026'],
- ['Z_m_ippFbvs',"URGENT : COMMENT RÉAGIR POUR FAIRE RESPECTER LE CONGO !",'1:53:56','50K','29 nov. 2026'],
- ['7jJBx6ATUUY',"URGENT : BUNYAKIRI AUX FARDC ! LA DIPLOMATIE (OUVERTE, SECRÈTE ET LA GUERRE)",'1:49:11','44K','28 nov. 2026'],
- ['3T4dmtu1QmE',"URGENT : L'OUGANDA EST AUSSI NOTRE ENNEMI. IL FAUT LES ARRESTATIONS !!",'2:00:26','47K','27 nov. 2026'],
- ['4SrCjt8IK00',"URGENT : EST-CE QUE LE CONGO A ATTEINT SA LIGNE ROUGE ?",'1:55:51','53K','26 nov. 2026'],
- ['XcsPj6T9Mlg',"URGENT : IL N'Y AURA PAS DE DIALOGUE SELON LES SUPPLÉTIFS RWANDAIS !",'2:18:16','59K','25 nov. 2026'],
- ['ulwsr5m7eCE',"URGENT : POURQUOI MUHOOZI ENVOIE UN SIGNAL JAUNE À TSHISEKEDI !",'2:15:01','60K','24 nov. 2026'],
- ['4Bn6IgrVF-U',"URGENT : LE COMPLOT DE L'IMPRODUCTION DÉTRUIT LE CONGOLAIS !",'2:31:21','40K','23 nov. 2026'],
- ['Coi-adGSlaw',"URGENT : QUE CACHE LA RENCONTRE ENTRE RUTO ET TSHISEKEDI CHEZ SASSOU ?",'2:15:06','66K','22 nov. 2026'],
- ['vO8ufQ_6STQ',"URGENT : FINALEMENT KABILA NE PARVIENT PLUS ET CHERCHE LE DIALOGUE !",'2:15:36','65K','21 nov. 2026'],
- ['psNQ1FGgAqM',"URGENT : LE M23 SERA LA CLEF DE LA MORT DE KAGAME ET KABILA !",'2:08:01','58K','20 nov. 2026'],
- ['CD3GTFYf-xM',"URGENT : LE GOUVERNEMENT QUI ARRIVE ! TSHISEKEDI AZA YUMA TEE !",'1:29:52','79K','5 août 2025'],
- ['4Tf-ZICg5Ro',"IL EST IMPÉRATIF DE REMPLACER LA CONSTITUTION !!!",'1:47:16','49K','26 oct. 2024']
-].map(([id,t,d,v,p])=>({id,t,d,v,p}));
-const ARTICLES=[
- {k:'Article',t:"Pourquoi parler d'une nouvelle constitution ?",b:"Résumé écrit de la série d'émissions d'octobre 2024 sur la constitution : les arguments présentés, les questions du public et les points à suivre.\n\nRemplacez ce texte par votre article."},
- {k:'Idée',t:"Un changement de mentalité commence par chacun",b:"Une idée courte à partager avec la communauté, à discuter en commentaire ou dans la prochaine émission.\n\nRemplacez ce texte par votre idée."}
-];
+/* Contenu par défaut : remplacé par content.json (géré depuis admin.html) */
+let C={social:[],videos:[],articles:[],gallery:[]};
+try{C=Object.assign(C,JSON.parse(document.getElementById('seed').textContent))}catch(e){}
 /* ----------------------------------------- */
 const $=s=>document.querySelector(s);
 /* laurel wreath for the K TV seal (left branch, mirrored by the symbol) */
@@ -368,56 +335,46 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const yt=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);
 const thumb=(v,big)=>`<div class="th"><svg class="mini" viewBox="0 0 100 100"><use href="#med"/></svg><b>${esc(v.t)}</b><img src="https://i.ytimg.com/vi/${esc(v.id)}/${big?'maxresdefault':'hqdefault'}.jpg" alt="" loading="lazy" onerror="this.remove()">${big?'':`<span class="dur${v.d==='Direct'?' lv':''}">${esc(v.d)}</span>`}</div>`;
 
-const vw=v=>v.d==='Direct'?v.v:v.v+' vues';
-const f=VIDEOS[0];
-$('#featured').innerHTML=`<a class="tv" href="${yt(f.id)}" style="display:block" aria-label="Regarder : ${esc(f.t)}"><span class="onair">Dernière émission</span>${thumb(f,1)}<span class="play"></span></a>
-<div class="cap"><span>${esc(f.t)} · ${esc(vw(f))}</span><a href="${yt(f.id)}">Regarder</a></div>`;
-
-$('#social').innerHTML=SOCIAL.map(s=>s.u
-  ?`<a class="soc" href="${esc(s.u)}"><b>${esc(s.n)}</b><span>${esc(s.h)}</span><small>${esc(s.f||'Suivre')}</small></a>`
-  :`<div class="soc off"><b>${esc(s.n)}</b><span>${esc(s.h)}</span><small>Bientôt disponible</small></div>`).join('');
+const vw=v=>v.d==='Direct'?v.v:(v.v?v.v+' vues':'');
+const dlg=$('#dlg');
+const drawTop=()=>{
+  const f=C.videos[0];
+  $('#featured').innerHTML=f?`<a class="tv" href="${yt(f.id)}" style="display:block" aria-label="Regarder : ${esc(f.t)}"><span class="onair">Dernière émission</span>${thumb(f,1)}<span class="play"></span></a>
+<div class="cap"><span>${esc(f.t)}${vw(f)?' · '+esc(vw(f)):''}</span><a href="${yt(f.id)}">Regarder</a></div>`:'';
+  $('#social').innerHTML=C.social.map(s=>s.u
+    ?`<a class="soc" href="${esc(s.u)}"><b>${esc(s.n)}</b><span>${esc(s.h)}</span><small>${esc(s.f||'Suivre')}</small></a>`
+    :`<div class="soc off"><b>${esc(s.n)}</b><span>${esc(s.h)}</span><small>Bientôt disponible</small></div>`).join('');};
 /* direct : lecteur YouTube intégré seulement sur le site en ligne */
 if(location.protocol==='https:'&&(location.hostname.endsWith(SITE_DOMAIN)||location.hostname.endsWith('github.io'))){
   $('#livebox').innerHTML=`<iframe src="https://www.youtube.com/embed/live_stream?channel=${CHANNEL_ID}" title="Kalonji TV en direct" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;}
 
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 let shown=8;
-const drawVids=()=>{const q=norm($('#q').value.trim());const all=VIDEOS.filter(v=>norm(v.t).includes(q));const l=q?all:all.slice(0,shown);$('#vmore').style.display=(!q&&shown<all.length)?'':'none';
-  $('#vgrid').innerHTML=l.length?l.map(v=>`<a class="vid" href="${yt(v.id)}"><div class="tv">${thumb(v)}</div><div class="meta"><div>${esc(v.t)}</div><small>${esc(vw(v))} · ${esc(v.p)}</small></div></a>`).join('')
+const drawVids=()=>{const q=norm($('#q').value.trim());const all=C.videos.filter(v=>norm(v.t).includes(q));const l=q?all:all.slice(0,shown);$('#vmore').style.display=(!q&&shown<all.length)?'':'none';
+  $('#vgrid').innerHTML=l.length?l.map(v=>`<a class="vid" href="${yt(v.id)}"><div class="tv">${thumb(v)}</div><div class="meta"><div>${esc(v.t)}</div><small>${[vw(v),v.p].filter(Boolean).map(esc).join(' · ')}</small></div></a>`).join('')
   :'<p class="empty">Aucune émission ne correspond à cette recherche.</p>';};
-$('#q').addEventListener('input',drawVids);$('#vmore').addEventListener('click',()=>{shown+=8;drawVids()});drawVids();
+$('#q').addEventListener('input',drawVids);$('#vmore').addEventListener('click',()=>{shown+=8;drawVids()});
 
-/* vault */
-const vault=VIDEOS.slice(1,7).map(v=>({t:v.t,p:v.p,d:v.d,src:null}));
-const drawVault=()=>{$('#vlist').innerHTML=vault.map((v,i)=>`<li><span>${esc(v.t)}</span><small>${esc(v.d)}</small><button data-i="${i}">Lire</button></li>`).join('');};
-drawVault();
-$('#vlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=vault[b.dataset.i];
-  $('#player').innerHTML=v.src?`<video controls autoplay src="${v.src}"></video>`:`<span style="padding:20px;text-align:center">« ${esc(v.t)} »<br>Le fichier sera lu ici une fois le stockage connecté.</span>`;});
-const addVids=files=>{[...files].filter(x=>x.type.startsWith('video/')).forEach(x=>vault.unshift({t:x.name,d:(x.size/1048576).toFixed(0)+' Mo',src:URL.createObjectURL(x)}));drawVault();};
-const vd=$('#vdrop');vd.addEventListener('click',()=>$('#vfile').click());vd.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#vfile').click()}});
-$('#vfile').addEventListener('change',e=>addVids(e.target.files));
-vd.addEventListener('dragover',e=>{e.preventDefault();vd.classList.add('on')});vd.addEventListener('dragleave',()=>vd.classList.remove('on'));
-vd.addEventListener('drop',e=>{e.preventDefault();vd.classList.remove('on');addVids(e.dataTransfer.files)});
+/* coffre vidéo */
+const drawVault=()=>{const l=C.videos.slice(0,6);$('#vlist').innerHTML=l.map((v,i)=>`<li><span>${esc(v.t)}</span><small>${esc(v.d||'')}</small><button data-i="${i}">Lire</button></li>`).join('');};
+$('#vlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=C.videos[b.dataset.i];
+  $('#player').innerHTML=v.file?`<video controls autoplay src="${esc(v.file)}"></video>`:`<span style="padding:20px;text-align:center">« ${esc(v.t)} »<br><a href="${yt(v.id)}" style="color:var(--gold)">Regarder sur YouTube</a></span>`;});
 
-/* gallery */
-const photos=[{c:'Document officiel'},{c:'Manifestation, Kinshasa'},{c:'Carte : Est de la RDC'},{c:'Rencontre avec la diaspora'},{c:'Nations Unies, 2024'}];
-const drawGal=()=>{$('#gal').innerHTML=`<button class="ph add" id="padd" type="button">+ Ajouter des photos</button>`+photos.map(p=>`<figure class="ph">${p.src?`<img src="${p.src}" alt="${esc(p.c)}">`:`<svg class="ic" viewBox="0 0 100 100"><use href="#ktv"/></svg>`}<figcaption>${esc(p.c)}</figcaption></figure>`).join('');};
-drawGal();
-$('#gal').addEventListener('click',e=>{if(e.target.closest('#padd'))$('#pfile').click()});
-$('#pfile').addEventListener('change',e=>{[...e.target.files].forEach(x=>photos.unshift({c:x.name.replace(/\.[^.]+$/,''),src:URL.createObjectURL(x)}));drawGal();});
+/* galerie */
+const drawGal=()=>{$('#gal').innerHTML=C.gallery.length?C.gallery.map((p,i)=>`<button class="ph" type="button" data-i="${i}"><img src="${esc(p.src)}" alt="${esc(p.c||'')}" loading="lazy">${p.c?`<figcaption>${esc(p.c)}</figcaption>`:''}</button>`).join('')
+  :'<p class="gempty">Les premières photos arrivent bientôt.</p>';};
+$('#gal').addEventListener('click',e=>{const b=e.target.closest('button.ph');if(!b)return;const p=C.gallery[b.dataset.i];
+  $('#dbody').innerHTML=`<div class="lb"><img src="${esc(p.src)}" alt="${esc(p.c||'')}">${p.c?`<h3>${esc(p.c)}</h3>`:''}${p.date?`<p class="note">${esc(p.date)}</p>`:''}</div>`;dlg.showModal();});
 
 /* articles */
-let arts=ARTICLES.slice();
-try{const s=JSON.parse(localStorage.getItem('ktv-arts')||'[]');if(Array.isArray(s))arts=s.concat(arts)}catch(e){}
-const drawArts=()=>{$('#arts').innerHTML=arts.map((a,i)=>`<div class="art"><span class="tag ${a.k==='Idée'?'idee':''}">${esc(a.k)}</span><h3>${esc(a.t)}</h3><p>${esc(a.b.slice(0,160))}${a.b.length>160?'…':''}</p><button data-i="${i}">Lire la suite</button></div>`).join('');};
-drawArts();
-const dlg=$('#dlg');
-$('#arts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=arts[b.dataset.i];
+const drawArts=()=>{$('#arts').innerHTML=C.articles.map((a,i)=>`<div class="art"><span class="tag ${a.k==='Idée'?'idee':''}">${esc(a.k)}</span><h3>${esc(a.t)}</h3><p>${esc(a.b.slice(0,160))}${a.b.length>160?'…':''}</p><button data-i="${i}">Lire la suite</button></div>`).join('');};
+$('#arts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=C.articles[b.dataset.i];
   $('#dbody').innerHTML=`<span class="tag">${esc(a.k)}</span><h2 style="margin-top:12px">${esc(a.t)}</h2>`+a.b.split('\n').filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');dlg.showModal();});
 $('#dx').addEventListener('click',()=>dlg.close());
-$('#wform').addEventListener('submit',e=>{e.preventDefault();const a={k:e.target.k.value,t:$('#wt').value.trim(),b:$('#wb').value.trim()};arts.unshift(a);
-  try{const s=JSON.parse(localStorage.getItem('ktv-arts')||'[]');s.unshift(a);localStorage.setItem('ktv-arts',JSON.stringify(s))}catch(err){}
-  e.target.reset();drawArts();$('#arts').scrollIntoView({behavior:'smooth'});});
+
+const render=()=>{drawTop();drawVids();drawVault();drawGal();drawArts();};
+render();
+fetch('content.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d){C=Object.assign(C,d);render();}}).catch(()=>{});
 
 $('#cform').addEventListener('submit',e=>{e.preventDefault();$('#cok').textContent="Merci ! Sur le site en ligne, ce message sera transmis par courriel à l'équipe.";e.target.reset();});
 /* application : installation Android / iPhone + hors connexion */

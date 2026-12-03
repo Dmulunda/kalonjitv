@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#03050f">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Espace admin · KALONJI TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#e6b848;--green:#84c15f;--bg:#060a18;--card:#0e1530;--line:#24305a;--ink:#f3f4fa;--mut:#a9b1cc;--red:#e0262b}
+*{box-sizing:border-box;min-width:0}
+html{background:#060a18;min-height:100%}
+body{margin:0;background:radial-gradient(ellipse 80% 60% at 80% 0,#14287e,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif}
+a{color:var(--gold)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px) 12px;background:#03050f;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:5}
+header img{width:40px;height:40px;border-radius:8px}
+header h1{font:900 20px Roboto,sans-serif;margin:0;flex:1}
+@media(max-width:520px){header h1{font-size:16px}header h1 span{display:none}}
+main{max-width:980px;margin:0 auto;padding:24px max(4vw,16px) 80px}
+h2{font:900 26px/1.1 Roboto,sans-serif;margin:0 0 6px}
+h3{font:700 18px Roboto,sans-serif;margin:0 0 10px}
+p.help{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input,textarea,select{width:100%;font:16px Roboto,sans-serif;color:var(--ink);background:#060a18;border:1.5px solid var(--line);border-radius:10px;padding:11px 13px;min-height:44px}
+textarea{min-height:160px;resize:vertical}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--gold);color:#111;font:700 15px Roboto,sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.danger{background:transparent;color:#ff8f8f;box-shadow:inset 0 0 0 2px #6b2a33}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:wait}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding-bottom:4px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 15px Roboto,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#111}
+.status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:#03050f;border:2px solid var(--gold);border-radius:12px;padding:12px 18px;max-width:min(560px,92vw);box-shadow:0 10px 30px #000a;display:none;z-index:9}
+.status.on{display:block}.status.err{border-color:var(--red)}
+.drop{border:2px dashed var(--gold);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;color:var(--mut)}
+.drop.on{background:#e6b84814}
+.drop strong{color:var(--ink);display:block;font-size:17px;margin-bottom:4px}
+.pending,.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px;margin-top:14px}
+.tile{background:#060a18;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#000}
+.tile .in{padding:10px;display:grid;gap:8px}
+.tile input{min-height:38px;padding:8px 10px;font-size:15px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{background:#060a18;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.list li .t{flex:1 1 260px}
+.list li small{display:block;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--gold);color:#111;border-radius:999px;padding:2px 8px;margin-right:6px}
+.empty{color:var(--mut);padding:10px 0}
+.hidden{display:none!important}
+.steps{color:var(--mut);padding-left:20px;margin:8px 0 0}.steps li{margin:6px 0}
+.steps b{color:var(--ink)}
+.soc{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin-bottom:8px}
+.soc b{font-weight:900}
+@media(max-width:640px){.soc{grid-template-columns:1fr}.soc b{margin-top:10px}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/icon-192.png" alt="">
+  <h1>Admin<span> · KALONJI TV</span></h1>
+  <a class="btn ghost sm" href="./" target="_blank" rel="noopener">Voir le site</a>
+  <button class="btn ghost sm hidden" id="logout" type="button">Se déconnecter</button>
+</header>
+
+<main>
+  <!-- connexion -->
+  <section id="login" class="card">
+    <h2>Connexion</h2>
+    <p class="help">L'espace admin publie directement sur le site. Pour vous connecter, collez votre clé d'accès GitHub (elle reste uniquement sur cet appareil).</p>
+    <label for="tok">Clé d'accès GitHub</label>
+    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="remember" type="checkbox" style="width:auto;min-height:0" checked> Rester connecté sur cet appareil</label>
+    <div class="actions"><button class="btn" id="connect" type="button">Se connecter</button></div>
+    <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Comment obtenir la clé (une seule fois)</summary>
+      <ol class="steps">
+        <li>Sur github.com, connecté au compte <b>Dmulunda</b>, ouvrez <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>.</li>
+        <li>Touchez <b>Generate new token</b>. Nom : « Admin KALONJI TV ». Expiration : 1 an.</li>
+        <li>Repository access : <b>Only select repositories</b> → <b>kalonjitv</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents : Read and write</b>.</li>
+        <li>Touchez <b>Generate token</b>, copiez la clé et collez-la ici. Ne la partagez avec personne.</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- espace admin -->
+  <section id="app" class="hidden">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="gallery" aria-selected="true">Galerie</button>
+      <button role="tab" data-tab="articles" aria-selected="false">Articles &amp; idées</button>
+      <button role="tab" data-tab="videos" aria-selected="false">Émissions</button>
+      <button role="tab" data-tab="social" aria-selected="false">Réseaux sociaux</button>
+    </nav>
+
+    <!-- GALERIE -->
+    <div data-panel="gallery">
+      <div class="card">
+        <h2>Ajouter des photos</h2>
+        <p class="help">Les photos sont réduites automatiquement (1600 px) avant l'envoi. Elles apparaissent dans la galerie du site environ une minute après la publication.</p>
+        <div class="drop" id="drop" tabindex="0" role="button"><strong>Choisir des photos</strong>ou glissez-les ici</div>
+        <input type="file" id="pick" accept="image/*" multiple hidden>
+        <div class="pending" id="pending"></div>
+        <div class="actions hidden" id="pendActions"><button class="btn" id="upload" type="button">Publier les photos</button><button class="btn ghost" id="clearPend" type="button">Annuler</button></div>
+      </div>
+      <div class="card">
+        <h3>Photos en ligne</h3>
+        <div class="gal" id="gal"></div>
+        <div class="actions"><button class="btn" data-save type="button">Enregistrer les légendes</button></div>
+      </div>
+    </div>
+
+    <!-- ARTICLES -->
+    <div data-panel="articles" class="hidden">
+      <div class="card">
+        <h2 id="artFormTitle">Nouvel article ou idée</h2>
+        <div class="row">
+          <div><label for="aK">Type</label><select id="aK"><option>Article</option><option>Idée</option></select></div>
+          <div><label for="aDate">Date</label><input id="aDate" type="date"></div>
+        </div>
+        <label for="aT">Titre</label><input id="aT" maxlength="160">
+        <label for="aB">Texte</label><textarea id="aB" placeholder="Séparez les paragraphes par une ligne vide."></textarea>
+        <div class="actions"><button class="btn" id="aSave" type="button">Publier</button><button class="btn ghost hidden" id="aCancel" type="button">Annuler la modification</button></div>
+      </div>
+      <div class="card"><h3>Articles publiés</h3><ul class="list" id="aList"></ul></div>
+    </div>
+
+    <!-- ÉMISSIONS -->
+    <div data-panel="videos" class="hidden">
+      <div class="card">
+        <h2>Ajouter une émission</h2>
+        <p class="help">Collez le lien YouTube de l'émission. Elle s'ajoute en tête de « Dernières émissions » et devient l'émission à la une.</p>
+        <label for="vU">Lien YouTube</label><input id="vU" placeholder="https://www.youtube.com/watch?v=…">
+        <label for="vT">Titre</label><input id="vT">
+        <div class="row">
+          <div><label for="vP">Date</label><input id="vP" placeholder="3 déc. 2026"></div>
+          <div><label for="vD">Durée</label><input id="vD" placeholder="1:54:01 ou Direct"></div>
+          <div><label for="vV">Vues</label><input id="vV" placeholder="44K"></div>
+        </div>
+        <div class="actions"><button class="btn" id="vAdd" type="button">Ajouter et publier</button></div>
+      </div>
+      <div class="card"><h3>Émissions sur le site</h3><ul class="list" id="vList"></ul></div>
+    </div>
+
+    <!-- RÉSEAUX -->
+    <div data-panel="social" class="hidden">
+      <div class="card">
+        <h2>Réseaux sociaux</h2>
+        <p class="help">Nom affiché, nombre d'abonnés et lien. Laissez le lien vide pour afficher « Bientôt disponible ». Pour WhatsApp, utilisez un lien https://wa.me/1XXXXXXXXXX ou le lien de la chaîne WhatsApp.</p>
+        <div id="sList"></div>
+        <div class="actions"><button class="btn" data-save type="button">Publier les réseaux</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+
+<script>
+{
+const OWNER='Dmulunda',REPO='kalonjitv',BRANCH='main',API=`https://api.github.com/repos/${OWNER}/${REPO}`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token='',C=null,sha=null,pend=[],editArt=-1;
+
+/* ---- messages ---- */
+let st;const say=(m,err)=>{const s=$('#status');s.textContent=m;s.className='status on'+(err?' err':'');clearTimeout(st);st=setTimeout(()=>s.className='status',err?9000:5000);};
+
+/* ---- GitHub API ---- */
+const gh=async(path,opt={})=>{
+  const r=await fetch(API+path,{...opt,headers:{'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(r.status+' '+t.slice(0,200));e.status=r.status;throw e;}
+  return r.status===204?null:r.json();};
+const b64enc=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(s);};
+const b64dec=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+
+const loadContent=async()=>{const f=await gh(`/contents/content.json?ref=${BRANCH}&t=${Date.now()}`);sha=f.sha;C=JSON.parse(b64dec(f.content));
+  for(const k of ['social','videos','articles','gallery'])if(!Array.isArray(C[k]))C[k]=[];};
+const saveContent=async(msg)=>{
+  const body={message:msg,content:b64enc(JSON.stringify(C,null,1)),sha,branch:BRANCH};
+  try{const r=await gh('/contents/content.json',{method:'PUT',body:JSON.stringify(body)});sha=r.content.sha;}
+  catch(e){if(e.status===409||e.status===422){say("Le contenu a changé ailleurs : rechargement… Refaites votre modification.",1);await loadContent();renderAll();}throw e;}
+};
+const busy=async(btn,fn)=>{const all=[...document.querySelectorAll('button')];all.forEach(b=>b.disabled=true);
+  try{await fn();}catch(e){console.error(e);if(!String(e.message).startsWith('409')&&!String(e.message).startsWith('422'))say(e.status===401?'Clé refusée : reconnectez-vous.':'Erreur : '+e.message,1);}
+  finally{all.forEach(b=>b.disabled=false);}};
+const published=()=>say('Publié ✓ Visible sur le site dans environ une minute.');
+
+/* ---- connexion ---- */
+const start=async()=>{
+  const repo=await gh('');
+  if(!repo.permissions||!repo.permissions.push)throw new Error("Cette clé ne peut pas modifier le site (permission Contents : Read and write manquante).");
+  await loadContent();
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#logout').classList.remove('hidden');
+  renderAll();};
+$('#connect').addEventListener('click',()=>busy(null,async()=>{
+  token=$('#tok').value.trim();if(!token){say('Collez votre clé d\'accès.',1);return;}
+  try{await start();}catch(e){token='';say(e.status===401||e.status===404?'Clé invalide ou sans accès au dépôt kalonjitv.':e.message,1);return;}
+  try{if($('#remember').checked)localStorage.setItem('ktv-admin',token);else sessionStorage.setItem('ktv-admin',token);}catch(e){}
+  $('#tok').value='';say('Connecté.');}));
+$('#logout').addEventListener('click',()=>{try{localStorage.removeItem('ktv-admin');sessionStorage.removeItem('ktv-admin')}catch(e){}location.reload();});
+try{token=localStorage.getItem('ktv-admin')||sessionStorage.getItem('ktv-admin')||'';}catch(e){}
+if(token)busy(null,async()=>{try{await start();}catch(e){token='';say('Session expirée : reconnectez-vous.',1);}});
+
+/* ---- onglets ---- */
+document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===t));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));}));
+document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>busy(b,async()=>{collectEdits();await saveContent('Admin : mise à jour du contenu');published();renderAll();})));
+
+const renderAll=()=>{drawGal();drawArts();drawVids();drawSocial();};
+const collectEdits=()=>{
+  document.querySelectorAll('[data-cap]').forEach(i=>{C.gallery[i.dataset.cap].c=i.value.trim();});
+  document.querySelectorAll('[data-soc]').forEach(i=>{const [n,k]=i.dataset.soc.split(':');C.social[n][k]=i.value.trim();});};
+
+/* ---- GALERIE ---- */
+const resize=file=>new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();
+  img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(new Error('image')),'image/jpeg',.85);};
+  img.onerror=()=>rej(new Error('Image illisible : '+file.name));img.src=url;});
+const blobB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(b);});
+const addPend=files=>{for(const f of files){if(!f.type.startsWith('image/'))continue;pend.push({file:f,url:URL.createObjectURL(f),c:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')});}drawPend();};
+const drawPend=()=>{$('#pending').innerHTML=pend.map((p,i)=>`<div class="tile"><img src="${p.url}" alt=""><div class="in"><input data-pc="${i}" value="${esc(p.c)}" placeholder="Légende" aria-label="Légende"><button class="btn danger sm" data-pr="${i}" type="button">Retirer</button></div></div>`).join('');
+  $('#pendActions').classList.toggle('hidden',!pend.length);};
+$('#pending').addEventListener('input',e=>{const i=e.target.dataset.pc;if(i!=null)pend[i].c=e.target.value;});
+$('#pending').addEventListener('click',e=>{const i=e.target.dataset.pr;if(i!=null){URL.revokeObjectURL(pend[i].url);pend.splice(i,1);drawPend();}});
+const drop=$('#drop');drop.addEventListener('click',()=>$('#pick').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#pick').click();}});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('on')});drop.addEventListener('dragleave',()=>drop.classList.remove('on'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('on');addPend(e.dataTransfer.files)});
+$('#pick').addEventListener('change',e=>{addPend(e.target.files);e.target.value='';});
+$('#clearPend').addEventListener('click',()=>{pend.forEach(p=>URL.revokeObjectURL(p.url));pend=[];drawPend();});
+$('#upload').addEventListener('click',()=>busy(null,async()=>{
+  collectEdits();const today=new Date().toISOString().slice(0,10);let n=0;
+  for(const p of pend){n++;say(`Envoi de la photo ${n} sur ${pend.length}…`);
+    const blob=await resize(p.file);const name=`images/galerie/${today}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}.jpg`;
+    await gh('/contents/'+name,{method:'PUT',body:JSON.stringify({message:'Admin : photo '+(p.c||name),content:await blobB64(blob),branch:BRANCH})});
+    C.gallery.unshift({src:name,c:p.c.trim(),date:today});}
+  await saveContent(`Admin : ${pend.length} photo(s) ajoutée(s) à la galerie`);
+  pend.forEach(p=>URL.revokeObjectURL(p.url));pend=[];drawPend();drawGal();published();}));
+const rawUrl=src=>`https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${src}`;
+const drawGal=()=>{$('#gal').innerHTML=C.gallery.length?C.gallery.map((p,i)=>`<div class="tile"><img src="${esc(/^https?:/.test(p.src)?p.src:rawUrl(p.src))}" alt="" loading="lazy"><div class="in"><input data-cap="${i}" value="${esc(p.c)}" placeholder="Légende" aria-label="Légende"><div class="actions" style="margin:0"><button class="btn ghost sm" data-gup="${i}" type="button" aria-label="Monter">↑</button><button class="btn danger sm" data-gdel="${i}" type="button">Supprimer</button></div></div></div>`).join('')
+  :'<p class="empty">Aucune photo pour l\'instant.</p>';};
+$('#gal').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.gup!=null){const i=+t.dataset.gup;if(i>0){collectEdits();[C.gallery[i-1],C.gallery[i]]=[C.gallery[i],C.gallery[i-1]];drawGal();say('Ordre modifié : touchez « Enregistrer les légendes » pour publier.');}}
+  if(t.dataset.gdel!=null){const i=+t.dataset.gdel;const p=C.gallery[i];
+    if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Supprimer'},4000);return;}
+    busy(t,async()=>{collectEdits();C.gallery.splice(i,1);await saveContent('Admin : photo retirée de la galerie');
+      if(!/^https?:/.test(p.src)){try{const f=await gh(`/contents/${p.src}?ref=${BRANCH}`);await gh('/contents/'+p.src,{method:'DELETE',body:JSON.stringify({message:'Admin : suppression '+p.src,sha:f.sha,branch:BRANCH})});}catch(e){}}
+      drawGal();published();});}});
+
+/* ---- ARTICLES ---- */
+const today=()=>new Date().toISOString().slice(0,10);
+$('#aDate').value=today();
+const resetArt=()=>{editArt=-1;$('#aT').value='';$('#aB').value='';$('#aK').value='Article';$('#aDate').value=today();$('#artFormTitle').textContent='Nouvel article ou idée';$('#aSave').textContent='Publier';$('#aCancel').classList.add('hidden');};
+const drawArts=()=>{$('#aList').innerHTML=C.articles.length?C.articles.map((a,i)=>`<li><div class="t"><span class="tag">${esc(a.k)}</span><strong>${esc(a.t)}</strong><small>${esc(a.date||'')} · ${esc(a.b.slice(0,90))}${a.b.length>90?'…':''}</small></div><button class="btn ghost sm" data-aed="${i}" type="button">Modifier</button><button class="btn danger sm" data-adel="${i}" type="button">Supprimer</button></li>`).join('')
+  :'<li class="empty">Aucun article.</li>';};
+$('#aSave').addEventListener('click',()=>{const a={k:$('#aK').value,t:$('#aT').value.trim(),b:$('#aB').value.trim(),date:$('#aDate').value||today()};
+  if(!a.t||!a.b){say('Ajoutez un titre et un texte.',1);return;}
+  busy(null,async()=>{if(editArt>=0)C.articles[editArt]=a;else C.articles.unshift(a);
+    await saveContent((editArt>=0?'Admin : article modifié : ':'Admin : nouvel article : ')+a.t);resetArt();drawArts();published();});});
+$('#aCancel').addEventListener('click',resetArt);
+$('#aList').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.aed!=null){const i=+t.dataset.aed,a=C.articles[i];editArt=i;$('#aK').value=a.k;$('#aT').value=a.t;$('#aB').value=a.b;$('#aDate').value=a.date||today();
+    $('#artFormTitle').textContent='Modifier l\'article';$('#aSave').textContent='Enregistrer';$('#aCancel').classList.remove('hidden');scrollTo({top:0,behavior:'smooth'});}
+  if(t.dataset.adel!=null){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Supprimer'},4000);return;}
+    busy(t,async()=>{const a=C.articles.splice(+t.dataset.adel,1)[0];await saveContent('Admin : article supprimé : '+a.t);resetArt();drawArts();published();});}});
+
+/* ---- ÉMISSIONS ---- */
+const ytId=u=>{u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null);};
+const drawVids=()=>{$('#vList').innerHTML=C.videos.length?C.videos.map((v,i)=>`<li><div class="t"><strong>${esc(v.t)}</strong><small>${[v.p,v.d,v.v].filter(Boolean).map(esc).join(' · ')}</small></div><button class="btn ghost sm" data-vup="${i}" type="button" aria-label="Monter">↑</button><button class="btn danger sm" data-vdel="${i}" type="button">Retirer</button></li>`).join('')
+  :'<li class="empty">Aucune émission.</li>';};
+$('#vAdd').addEventListener('click',()=>{const id=ytId($('#vU').value);const t=$('#vT').value.trim();
+  if(!id){say('Lien YouTube non reconnu.',1);return;}if(!t){say('Ajoutez le titre de l\'émission.',1);return;}
+  busy(null,async()=>{C.videos=C.videos.filter(v=>v.id!==id);C.videos.unshift({id,t,d:$('#vD').value.trim(),v:$('#vV').value.trim(),p:$('#vP').value.trim()});
+    await saveContent('Admin : nouvelle émission : '+t);['#vU','#vT','#vD','#vV','#vP'].forEach(s=>$(s).value='');drawVids();published();});});
+$('#vList').addEventListener('click',e=>{const t=e.target;
+  if(t.dataset.vup!=null){const i=+t.dataset.vup;if(i>0)busy(t,async()=>{[C.videos[i-1],C.videos[i]]=[C.videos[i],C.videos[i-1]];await saveContent('Admin : ordre des émissions');drawVids();published();});}
+  if(t.dataset.vdel!=null){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Retirer'},4000);return;}
+    busy(t,async()=>{const v=C.videos.splice(+t.dataset.vdel,1)[0];await saveContent('Admin : émission retirée : '+v.t);drawVids();published();});}});
+
+/* ---- RÉSEAUX ---- */
+const drawSocial=()=>{$('#sList').innerHTML=C.social.map((s,i)=>`<div class="soc"><b>${esc(s.n)}</b><input data-soc="${i}:h" value="${esc(s.h)}" placeholder="Nom ou @compte" aria-label="${esc(s.n)} : nom"><input data-soc="${i}:f" value="${esc(s.f)}" placeholder="Abonnés (ex. 220K abonnés)" aria-label="${esc(s.n)} : abonnés"><input data-soc="${i}:u" value="${esc(s.u)}" placeholder="https://…" aria-label="${esc(s.n)} : lien"></div>`).join('');};
+}
+</script>
+</body>
+</html>
