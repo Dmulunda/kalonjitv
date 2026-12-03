@@ -4,6 +4,9 @@ Site officiel de la chaîne **KALONJI TV** (Kalonji Wa-Mulumba) : émissions ré
 
 **Site en ligne :** https://dmulunda.github.io/kalonjitv/
 
+## Code QR
+Scannez `kalonjitv-qr.png` avec l'appareil photo du téléphone pour ouvrir le site (à imprimer ou partager).
+
 ## Installer sur un téléphone
 - **Android (Chrome)** : ouvrir le site, toucher « Installer l'application » (ou menu ⋮ → *Installer l'application*).
 - **iPhone (Safari)** : ouvrir le site, toucher *Partager* → *Sur l'écran d'accueil* → *Ajouter*.

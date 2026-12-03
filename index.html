@@ -157,6 +157,16 @@ dialog{border:0;border-radius:14px;padding:0;max-width:min(720px,94vw);backgroun
 dialog::backdrop{background:#000b}
 dialog article{padding:28px}
 dialog .x{float:right;background:var(--blk);color:var(--gold);border:0;border-radius:999px;min-height:44px;padding:0 16px;font:700 14px Roboto,Arial,sans-serif;cursor:pointer}
+/* app + QR */
+.app{background:#03050f;color:#fff}
+.app h2{color:#fff}.app .lead{color:#c9cfe3}
+.qrcard{background:#fff;color:#141414;border-radius:18px;padding:22px;max-width:360px;margin-inline:auto;text-align:center;box-shadow:0 0 0 6px var(--gold),0 24px 50px #0009}
+.qrsvg{display:block;width:100%;height:auto;aspect-ratio:1}
+.qrcard b{display:block;font:900 20px Roboto,Arial,sans-serif;margin-top:10px}
+.qrcard small{display:block;color:#5b564c;font-size:14px;overflow-wrap:anywhere}
+.howto{display:grid;gap:14px;margin:0 0 22px;padding:0;list-style:none}
+.howto li{background:#ffffff10;border:1px solid #ffffff1c;border-radius:12px;padding:14px 16px}
+.howto strong{color:var(--gold)}
 /* about */
 .about{background:var(--gold);color:var(--blk)}
 .about .lead{color:#3a2a08}
@@ -186,7 +196,7 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
     KALONJI TV
   </a>
   <div class="links">
-    <a class="navlive" href="#direct">En direct</a><a href="#videos">Vidéos</a><a href="#coffre">Coffre vidéo</a><a href="#galerie">Galerie</a><a href="#articles">Articles &amp; idées</a><a href="#apropos">À propos</a>
+    <a class="navlive" href="#direct">En direct</a><a href="#videos">Vidéos</a><a href="#coffre">Coffre vidéo</a><a href="#galerie">Galerie</a><a href="#articles">Articles &amp; idées</a><a href="#application">Application</a><a href="#apropos">À propos</a>
   </div>
   <a class="btn gold" href="https://www.youtube.com/@KALONJITV?sub_confirmation=1">S'abonner</a>
 </div></nav>
@@ -273,6 +283,19 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
     <textarea id="wb" required rows="6" placeholder="Votre texte…" aria-label="Texte"></textarea>
     <div class="row"><label><input type="radio" name="k" value="Article" checked> Article</label><label><input type="radio" name="k" value="Idée"> Idée</label><button class="btn gold" type="submit">Publier</button></div>
   </form>
+</div></section>
+
+<section class="band app" id="application"><div class="wrap two">
+  <div>
+    <h2>KALONJI TV sur votre téléphone</h2>
+    <p class="lead">Scannez le code avec l'appareil photo de votre téléphone pour ouvrir le site, puis installez-le comme une application.</p>
+    <ul class="howto">
+      <li><strong>Android</strong> — dans Chrome, touchez « Installer l'application » en bas de l'écran, ou menu ⋮ → Installer l'application.</li>
+      <li><strong>iPhone</strong> — dans Safari, touchez Partager, puis « Sur l'écran d'accueil », puis Ajouter.</li>
+    </ul>
+    <button class="btn gold" id="copyurl" type="button">Copier le lien du site</button> <span class="ok" id="copied" aria-live="polite"></span>
+  </div>
+  <div class="qrcard"><svg class="qrsvg" viewBox="0 0 41 41" role="img" aria-label="Code QR vers dmulunda.github.io/kalonjitv"><rect width="41" height="41" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h1v1h-1zM16 2h1v1h-1zM19 2h1v1h-1zM21 2h6v1h-6zM30 2h1v1h-1zM32 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM13 3h1v1h-1zM19 3h1v1h-1zM25 3h2v1h-2zM29 3h2v1h-2zM32 3h1v1h-1zM38 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h4v1h-4zM16 4h3v1h-3zM22 4h1v1h-1zM24 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM34 4h3v1h-3zM38 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM14 5h1v1h-1zM17 5h2v1h-2zM20 5h1v1h-1zM23 5h7v1h-7zM32 5h1v1h-1zM34 5h3v1h-3zM38 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h3v1h-3zM16 6h1v1h-1zM21 6h1v1h-1zM23 6h2v1h-2zM32 6h1v1h-1zM34 6h3v1h-3zM38 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM17 7h3v1h-3zM21 7h2v1h-2zM26 7h1v1h-1zM29 7h2v1h-2zM32 7h1v1h-1zM38 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h7v1h-7zM10 9h2v1h-2zM14 9h2v1h-2zM17 9h3v1h-3zM22 9h1v1h-1zM24 9h2v1h-2zM28 9h1v1h-1zM30 9h1v1h-1zM4 10h3v1h-3zM8 10h1v1h-1zM10 10h1v1h-1zM14 10h1v1h-1zM17 10h2v1h-2zM20 10h1v1h-1zM25 10h1v1h-1zM31 10h3v1h-3zM36 10h3v1h-3zM3 11h5v1h-5zM9 11h1v1h-1zM11 11h2v1h-2zM14 11h6v1h-6zM22 11h1v1h-1zM25 11h1v1h-1zM27 11h4v1h-4zM32 11h1v1h-1zM35 11h2v1h-2zM2 12h2v1h-2zM5 12h1v1h-1zM7 12h2v1h-2zM10 12h1v1h-1zM12 12h2v1h-2zM21 12h1v1h-1zM23 12h1v1h-1zM27 12h2v1h-2zM32 12h3v1h-3zM37 12h2v1h-2zM3 13h3v1h-3zM7 13h1v1h-1zM9 13h3v1h-3zM14 13h4v1h-4zM19 13h1v1h-1zM24 13h1v1h-1zM28 13h1v1h-1zM30 13h1v1h-1zM32 13h3v1h-3zM37 13h2v1h-2zM2 14h1v1h-1zM7 14h2v1h-2zM10 14h2v1h-2zM13 14h1v1h-1zM17 14h2v1h-2zM20 14h1v1h-1zM24 14h1v1h-1zM27 14h2v1h-2zM31 14h2v1h-2zM34 14h1v1h-1zM36 14h3v1h-3zM2 15h3v1h-3zM6 15h2v1h-2zM10 15h2v1h-2zM16 15h1v1h-1zM20 15h3v1h-3zM25 15h3v1h-3zM30 15h2v1h-2zM33 15h1v1h-1zM35 15h2v1h-2zM2 16h1v1h-1zM4 16h3v1h-3zM8 16h1v1h-1zM11 16h1v1h-1zM13 16h1v1h-1zM19 16h2v1h-2zM22 16h2v1h-2zM29 16h5v1h-5zM35 16h1v1h-1zM37 16h2v1h-2zM3 17h1v1h-1zM5 17h2v1h-2zM9 17h3v1h-3zM14 17h1v1h-1zM20 17h2v1h-2zM24 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM32 17h1v1h-1zM34 17h1v1h-1zM37 17h2v1h-2zM3 18h1v1h-1zM7 18h2v1h-2zM10 18h3v1h-3zM16 18h1v1h-1zM19 18h6v1h-6zM27 18h2v1h-2zM31 18h2v1h-2zM34 18h1v1h-1zM36 18h3v1h-3zM2 19h5v1h-5zM9 19h1v1h-1zM11 19h1v1h-1zM15 19h1v1h-1zM18 19h3v1h-3zM26 19h3v1h-3zM30 19h1v1h-1zM33 19h1v1h-1zM36 19h1v1h-1zM2 20h2v1h-2zM5 20h1v1h-1zM7 20h5v1h-5zM14 20h1v1h-1zM18 20h1v1h-1zM21 20h1v1h-1zM23 20h3v1h-3zM28 20h2v1h-2zM31 20h1v1h-1zM34 20h2v1h-2zM37 20h2v1h-2zM2 21h1v1h-1zM4 21h2v1h-2zM7 21h1v1h-1zM10 21h2v1h-2zM17 21h1v1h-1zM19 21h1v1h-1zM21 21h2v1h-2zM24 21h1v1h-1zM26 21h1v1h-1zM30 21h2v1h-2zM33 21h2v1h-2zM37 21h2v1h-2zM2 22h4v1h-4zM8 22h2v1h-2zM13 22h3v1h-3zM17 22h2v1h-2zM22 22h1v1h-1zM26 22h3v1h-3zM32 22h3v1h-3zM36 22h3v1h-3zM9 23h1v1h-1zM12 23h2v1h-2zM15 23h2v1h-2zM18 23h1v1h-1zM21 23h3v1h-3zM25 23h1v1h-1zM27 23h1v1h-1zM33 23h1v1h-1zM35 23h1v1h-1zM5 24h2v1h-2zM8 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM15 24h2v1h-2zM18 24h3v1h-3zM23 24h1v1h-1zM25 24h1v1h-1zM27 24h3v1h-3zM31 24h1v1h-1zM35 24h4v1h-4zM3 25h1v1h-1zM6 25h1v1h-1zM9 25h2v1h-2zM12 25h1v1h-1zM16 25h2v1h-2zM19 25h2v1h-2zM24 25h2v1h-2zM27 25h1v1h-1zM33 25h1v1h-1zM35 25h1v1h-1zM3 26h3v1h-3zM8 26h1v1h-1zM13 26h2v1h-2zM16 26h1v1h-1zM18 26h2v1h-2zM21 26h1v1h-1zM23 26h1v1h-1zM25 26h2v1h-2zM28 26h1v1h-1zM30 26h2v1h-2zM34 26h3v1h-3zM2 27h1v1h-1zM4 27h1v1h-1zM7 27h1v1h-1zM9 27h2v1h-2zM12 27h6v1h-6zM20 27h5v1h-5zM29 27h1v1h-1zM32 27h1v1h-1zM37 27h1v1h-1zM2 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h2v1h-2zM14 28h1v1h-1zM16 28h2v1h-2zM19 28h2v1h-2zM22 28h2v1h-2zM25 28h2v1h-2zM28 28h3v1h-3zM32 28h1v1h-1zM34 28h2v1h-2zM37 28h2v1h-2zM2 29h1v1h-1zM6 29h1v1h-1zM9 29h2v1h-2zM12 29h1v1h-1zM14 29h1v1h-1zM16 29h3v1h-3zM23 29h1v1h-1zM25 29h1v1h-1zM29 29h1v1h-1zM31 29h1v1h-1zM33 29h1v1h-1zM38 29h1v1h-1zM2 30h2v1h-2zM5 30h1v1h-1zM7 30h2v1h-2zM10 30h2v1h-2zM13 30h5v1h-5zM19 30h2v1h-2zM25 30h10v1h-10zM36 30h1v1h-1zM10 31h2v1h-2zM13 31h3v1h-3zM17 31h4v1h-4zM24 31h2v1h-2zM29 31h2v1h-2zM34 31h1v1h-1zM37 31h1v1h-1zM2 32h7v1h-7zM11 32h1v1h-1zM14 32h1v1h-1zM16 32h2v1h-2zM19 32h6v1h-6zM26 32h1v1h-1zM28 32h1v1h-1zM30 32h1v1h-1zM32 32h1v1h-1zM34 32h2v1h-2zM37 32h2v1h-2zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h2v1h-2zM14 33h1v1h-1zM16 33h2v1h-2zM19 33h4v1h-4zM25 33h1v1h-1zM30 33h1v1h-1zM34 33h1v1h-1zM37 33h2v1h-2zM2 34h1v1h-1zM4 34h3v1h-3zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h6v1h-6zM19 34h2v1h-2zM24 34h2v1h-2zM27 34h8v1h-8zM36 34h2v1h-2zM2 35h1v1h-1zM4 35h3v1h-3zM8 35h1v1h-1zM10 35h1v1h-1zM13 35h1v1h-1zM16 35h1v1h-1zM19 35h4v1h-4zM26 35h2v1h-2zM30 35h1v1h-1zM32 35h1v1h-1zM34 35h1v1h-1zM2 36h1v1h-1zM4 36h3v1h-3zM8 36h1v1h-1zM10 36h1v1h-1zM12 36h1v1h-1zM16 36h1v1h-1zM18 36h2v1h-2zM22 36h1v1h-1zM27 36h2v1h-2zM30 36h2v1h-2zM33 36h1v1h-1zM38 36h1v1h-1zM2 37h1v1h-1zM8 37h1v1h-1zM11 37h1v1h-1zM13 37h1v1h-1zM17 37h2v1h-2zM20 37h3v1h-3zM26 37h1v1h-1zM28 37h3v1h-3zM32 37h1v1h-1zM34 37h1v1h-1zM38 37h1v1h-1zM2 38h7v1h-7zM12 38h1v1h-1zM15 38h2v1h-2zM18 38h1v1h-1zM20 38h2v1h-2zM23 38h1v1h-1zM26 38h4v1h-4zM31 38h8v1h-8z" fill="#03050f" shape-rendering="crispEdges"/><circle cx="20.5" cy="20.5" r="4.5" fill="#fff"/><use href="#med" x="16.6" y="16.6" width="7.8" height="7.8"/></svg><b>Scannez pour ouvrir</b><small>dmulunda.github.io/kalonjitv</small></div>
 </div></section>
 
 <section class="band about" id="apropos"><div class="wrap two">
@@ -412,6 +435,7 @@ inst.addEventListener('click',async()=>{
 $('#iosx').addEventListener('click',()=>$('#ios').close());
 addEventListener('appinstalled',()=>inst.classList.remove('on'));
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+$('#copyurl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://dmulunda.github.io/kalonjitv/');$('#copied').textContent='Lien copié !'}catch(e){$('#copied').textContent='dmulunda.github.io/kalonjitv'}});
 }
 </script>
 </body>
