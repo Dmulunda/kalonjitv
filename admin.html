@@ -67,18 +67,32 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
   <img src="icons/icon-192.png" alt="">
   <h1>Admin<span> · KALONJI TV</span></h1>
   <a class="btn ghost sm" href="./" target="_blank" rel="noopener">Voir le site</a>
+  <button class="btn ghost sm hidden" id="chgpin" type="button">Code</button>
   <button class="btn ghost sm hidden" id="logout" type="button">Se déconnecter</button>
 </header>
 
 <main>
   <!-- connexion -->
+  <section id="pinbox" class="card hidden">
+    <h2>Entrez votre code</h2>
+    <p class="help">Le code court que vous avez choisi pour cet appareil.</p>
+    <form id="pinform" autocomplete="off">
+      <label for="pin">Code</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
+      <div class="actions"><button class="btn" type="submit">Ouvrir l'espace admin</button><button class="btn ghost" id="useKey" type="button">Utiliser la clé GitHub</button><button class="btn ghost sm" id="forget" type="button">Oublier cet appareil</button></div>
+    </form>
+  </section>
+
   <section id="login" class="card">
     <h2>Connexion</h2>
     <p class="help">L'espace admin publie directement sur le site. Pour vous connecter, collez votre clé d'accès GitHub (elle reste uniquement sur cet appareil).</p>
+    <form id="tokform">
+    <input type="text" name="username" autocomplete="username" value="Dmulunda" hidden>
     <label for="tok">Clé d'accès GitHub</label>
-    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
-    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input id="remember" type="checkbox" style="width:auto;min-height:0" checked> Rester connecté sur cet appareil</label>
-    <div class="actions"><button class="btn" id="connect" type="button">Se connecter</button></div>
+    <input id="tok" name="password" type="password" autocomplete="current-password" placeholder="github_pat_…">
+    <p class="help" style="margin:8px 0 0;font-size:14px">Astuce : quand votre téléphone ou navigateur propose d'enregistrer le mot de passe, acceptez. Il remplira la clé pour vous la prochaine fois.</p>
+    <div class="actions"><button class="btn" id="connect" type="submit">Se connecter</button></div>
+    </form>
     <details style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Comment obtenir la clé (une seule fois)</summary>
       <ol class="steps">
         <li>Sur github.com, connecté au compte <b>Dmulunda</b>, ouvrez <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>.</li>
@@ -91,6 +105,16 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
   </section>
 
   <!-- espace admin -->
+  <section id="pinset" class="card hidden">
+    <h2>Créer un code court</h2>
+    <p class="help">Choisissez un code facile (au moins 4 chiffres ou lettres). Sur cet appareil, vous entrerez ce code au lieu de la longue clé GitHub. La clé est gardée chiffrée sur l'appareil.</p>
+    <div class="row">
+      <div><label for="p1">Nouveau code</label><input id="p1" type="password" inputmode="numeric" autocomplete="new-password"></div>
+      <div><label for="p2">Confirmer le code</label><input id="p2" type="password" inputmode="numeric" autocomplete="new-password"></div>
+    </div>
+    <div class="actions"><button class="btn" id="pinSave" type="button">Enregistrer le code</button><button class="btn ghost" id="pinLater" type="button">Plus tard</button></div>
+  </section>
+
   <section id="app" class="hidden">
     <nav class="tabs" role="tablist">
       <button role="tab" data-tab="gallery" aria-selected="true">Galerie</button>
@@ -195,18 +219,49 @@ const published=()=>say('Publié ✓ Visible sur le site dans environ une minute
 const start=async()=>{
   const repo=await gh('');
   if(!repo.permissions||!repo.permissions.push)throw new Error("Cette clé ne peut pas modifier le site (permission Contents : Read and write manquante).");
-  await loadContent();
-  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#logout').classList.remove('hidden');
-  renderAll();};
-$('#connect').addEventListener('click',()=>busy(null,async()=>{
+  await loadContent();};
+/* code court : la clé GitHub est chiffrée (AES-GCM, clé dérivée du code par PBKDF2) et gardée sur cet appareil */
+const B64=u=>btoa(String.fromCharCode(...u)),UNB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const kdf=async(pin,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},
+  await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const lockToken=async(pin,tok)=>{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await kdf(pin,salt),new TextEncoder().encode(tok)));
+  return {s:B64(salt),i:B64(iv),c:B64(ct)};};
+const unlockToken=async(pin,box)=>new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:UNB64(box.i)},await kdf(pin,UNB64(box.s)),UNB64(box.c)));
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const pinBox=()=>{try{return JSON.parse(store.get('ktv-pin')||'null')}catch(e){return null}};
+const show=id=>['#pinbox','#login','#pinset','#app'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+const opened=()=>{show('#app');$('#logout').classList.remove('hidden');$('#chgpin').classList.remove('hidden');renderAll();};
+
+$('#tokform').addEventListener('submit',e=>{e.preventDefault();busy(null,async()=>{
   token=$('#tok').value.trim();if(!token){say('Collez votre clé d\'accès.',1);return;}
   try{await start();}catch(e){token='';say(e.status===401||e.status===404?'Clé invalide ou sans accès au dépôt kalonjitv.':e.message,1);return;}
-  try{if($('#remember').checked)localStorage.setItem('ktv-admin',token);else sessionStorage.setItem('ktv-admin',token);}catch(e){}
-  $('#tok').value='';say('Connecté.');}));
-$('#logout').addEventListener('click',()=>{try{localStorage.removeItem('ktv-admin');sessionStorage.removeItem('ktv-admin')}catch(e){}location.reload();});
-try{token=localStorage.getItem('ktv-admin')||sessionStorage.getItem('ktv-admin')||'';}catch(e){}
-if(token)busy(null,async()=>{try{await start();}catch(e){token='';say('Session expirée : reconnectez-vous.',1);}});
-
+  store.set('ktv-pin-try','0');
+  if(pinBox())opened();else{show('#pinset');$('#p1').focus();}
+  say('Connecté.');});});
+$('#pinform').addEventListener('submit',e=>{e.preventDefault();busy(null,async()=>{
+  const box=pinBox();if(!box){show('#login');return;}
+  try{token=await unlockToken($('#pin').value,box);}catch(err){
+    const n=(+store.get('ktv-pin-try')||0)+1;store.set('ktv-pin-try',String(n));$('#pin').value='';
+    if(n>=5){store.del('ktv-pin');store.del('ktv-pin-try');show('#login');say('Trop d\'essais : le code est effacé. Reconnectez-vous avec la clé GitHub.',1);}
+    else say(`Code incorrect (${5-n} essai${5-n>1?'s':''} restant${5-n>1?'s':''}).`,1);return;}
+  store.set('ktv-pin-try','0');$('#pin').value='';
+  try{await start();}catch(err){token='';say(err.status===401?'La clé GitHub a expiré : reconnectez-vous avec une nouvelle clé.':err.message,1);show('#login');return;}
+  opened();});});
+$('#forget').addEventListener('click',()=>{store.del('ktv-pin');store.del('ktv-pin-try');show('#login');say('Code effacé de cet appareil.');});
+$('#useKey').addEventListener('click',()=>{show('#login');$('#tok').focus();});
+$('#pinSave').addEventListener('click',()=>busy(null,async()=>{
+  const p1=$('#p1').value,p2=$('#p2').value;
+  if(p1.length<4){say('Le code doit avoir au moins 4 caractères.',1);return;}
+  if(p1!==p2){say('Les deux codes ne sont pas identiques.',1);return;}
+  store.set('ktv-pin',JSON.stringify(await lockToken(p1,token)));store.del('ktv-admin');
+  $('#p1').value=$('#p2').value='';opened();say('Code enregistré ✓ La prochaine fois, entrez seulement ce code.');}));
+$('#pinLater').addEventListener('click',opened);
+$('#chgpin').addEventListener('click',()=>{show('#pinset');$('#p1').focus();});
+$('#logout').addEventListener('click',()=>{token='';location.reload();});
+/* au chargement : code court si présent, sinon clé */
+store.del('ktv-admin');try{sessionStorage.removeItem('ktv-admin')}catch(e){}
+if(pinBox()){show('#pinbox');setTimeout(()=>$('#pin').focus(),50);}
 /* ---- onglets ---- */
 document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x===t));

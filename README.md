@@ -20,6 +20,8 @@ Première fois : créer une clé d'accès GitHub
 3. Permissions → Repository permissions → **Contents : Read and write**
 4. Copier la clé et la coller dans la page admin (elle reste sur l'appareil, ne la partagez pas)
 
+Ensuite, la page propose de créer un **code court** (au moins 4 chiffres) : sur cet appareil, il suffit d'entrer ce code. Sur un nouvel appareil, collez la clé une fois puis choisissez un code. Après 5 codes faux, le code est effacé et il faut recoller la clé.
+
 Chaque modification est publiée sur le site en environ une minute.
 
 ## Modifier le contenu
