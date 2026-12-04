@@ -39,109 +39,124 @@
  ],
  "videos": [
   {
-   "id": "3xNmIPqiIvE",
-   "t": "URGENT : COMMENT FAIRE POUR IMPOSER LA VISION DU CONGO ?",
-   "d": "",
-   "v": "51K",
-   "p": "19 nov. 2026"
-  },
-  {
    "id": "lMyer7TolHg",
    "t": "URGENT : BITALE SOUS LE CONTRÔLE DE FARDC ET WAZALENDO. NOUS SOMMES À CHIVANGA !",
    "d": "",
    "v": "60K",
-   "p": "3 déc. 2026"
+   "p": "3 déc. 2026",
+   "pub": "2026-12-03T21:22:12+00:00"
   },
   {
    "id": "v5KDOd99rXQ",
    "t": "URGENT : QU'EST-CE QUI FAIT AFFAIBLIR LE CONGO ET PARLONS DE SES DIFFICULTÉS ?",
    "d": "1:54:01",
    "v": "48K",
-   "p": "2 déc. 2026"
+   "p": "2 déc. 2026",
+   "pub": "2026-12-02T21:41:14+00:00"
   },
   {
    "id": "HB_JKG_PH2g",
    "t": "URGENT : KABILA DANS SA PHASE FINALE AVANT SA DISPARITION !!",
    "d": "2:02:01",
    "v": "64K",
-   "p": "1er déc. 2026"
+   "p": "1er déc. 2026",
+   "pub": "2026-12-01T21:22:45+00:00"
   },
   {
    "id": "VDXkx1m5Dno",
    "t": "URGENT : QU'EST-CE QUI ARRIVE À LUVUNGI ? LA COMMANDE DE L'ARMÉE DOIT CHANGER !",
    "d": "1:49:51",
    "v": "47K",
-   "p": "30 nov. 2026"
+   "p": "30 nov. 2026",
+   "pub": "2026-11-30T21:22:48+00:00"
   },
   {
    "id": "Z_m_ippFbvs",
    "t": "URGENT : COMMENT RÉAGIR POUR FAIRE RESPECTER LE CONGO !",
    "d": "1:53:56",
    "v": "50K",
-   "p": "29 nov. 2026"
+   "p": "29 nov. 2026",
+   "pub": "2026-11-29T20:55:42+00:00"
   },
   {
    "id": "7jJBx6ATUUY",
    "t": "URGENT : BUNYAKIRI AUX FARDC ! LA DIPLOMATIE (OUVERTE, SECRÈTE ET LA GUERRE)",
    "d": "1:49:11",
    "v": "45K",
-   "p": "28 nov. 2026"
+   "p": "28 nov. 2026",
+   "pub": "2026-11-28T20:43:51+00:00"
   },
   {
    "id": "3T4dmtu1QmE",
    "t": "URGENT : L'OUGANDA EST AUSSI NOTRE ENNEMI. IL FAUT LES ARRESTATIONS !!",
    "d": "2:00:26",
    "v": "48K",
-   "p": "27 nov. 2026"
+   "p": "27 nov. 2026",
+   "pub": "2026-11-27T20:44:27+00:00"
   },
   {
    "id": "4SrCjt8IK00",
    "t": "URGENT : EST-CE QUE LE CONGO A ATTEINT SA LIGNE ROUGE ?",
    "d": "1:55:51",
    "v": "53K",
-   "p": "26 nov. 2026"
+   "p": "26 nov. 2026",
+   "pub": "2026-11-26T21:30:26+00:00"
   },
   {
    "id": "XcsPj6T9Mlg",
    "t": "URGENT : IL N'Y AURA PAS DE DIALOGUE SELON LES SUPPLÉTIFS RWANDAIS !",
    "d": "2:18:16",
    "v": "60K",
-   "p": "25 nov. 2026"
+   "p": "25 nov. 2026",
+   "pub": "2026-11-25T22:00:03+00:00"
   },
   {
    "id": "ulwsr5m7eCE",
    "t": "URGENT : POURQUOI MUHOOZI ENVOIE UN SIGNAL JAUNE À TSHISEKEDI !",
    "d": "2:15:01",
    "v": "61K",
-   "p": "24 nov. 2026"
+   "p": "24 nov. 2026",
+   "pub": "2026-11-24T21:54:50+00:00"
   },
   {
    "id": "4Bn6IgrVF-U",
    "t": "URGENT : LE COMPLOT DE L'IMPRODUCTION DÉTRUIT LE CONGOLAIS !",
    "d": "2:31:21",
    "v": "41K",
-   "p": "23 nov. 2026"
+   "p": "23 nov. 2026",
+   "pub": "2026-11-23T22:02:33+00:00"
   },
   {
    "id": "Coi-adGSlaw",
    "t": "URGENT : QUE CACHE LA RENCONTRE ENTRE RUTO ET TSHISEKEDI CHEZ SASSOU ?",
    "d": "2:15:06",
    "v": "66K",
-   "p": "22 nov. 2026"
+   "p": "22 nov. 2026",
+   "pub": "2026-11-22T22:46:18+00:00"
   },
   {
    "id": "vO8ufQ_6STQ",
    "t": "URGENT : FINALEMENT KABILA NE PARVIENT PLUS ET CHERCHE LE DIALOGUE !",
    "d": "2:15:36",
    "v": "66K",
-   "p": "21 nov. 2026"
+   "p": "21 nov. 2026",
+   "pub": "2026-11-21T21:33:25+00:00"
   },
   {
    "id": "psNQ1FGgAqM",
    "t": "URGENT : LE M23 SERA LA CLEF DE LA MORT DE KAGAME ET KABILA !",
    "d": "2:08:01",
    "v": "59K",
-   "p": "20 nov. 2026"
+   "p": "20 nov. 2026",
+   "pub": "2026-11-20T21:34:07+00:00"
+  },
+  {
+   "id": "3xNmIPqiIvE",
+   "t": "URGENT : COMMENT FAIRE POUR IMPOSER LA VISION DU CONGO ?",
+   "d": "",
+   "v": "51K",
+   "p": "19 nov. 2026",
+   "pub": "2026-11-19T22:02:15+00:00"
   },
   {
    "id": "CD3GTFYf-xM",
