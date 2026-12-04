@@ -55,33 +55,27 @@ def parse(xml_text):
 
 
 def merge(content, feed, now=None):
+    """Les vidéos du flux (les 15 plus récentes) sont classées par date de publication ;
+    les autres émissions de la liste suivent, dans leur ordre actuel."""
     now = now or datetime.now(timezone.utc)
-    videos = content.get("videos", [])
-    by_id = {v["id"]: v for v in videos}
-    changed = False
-    nouveaux = []
+    old = content.get("videos", [])
+    by_id = {v["id"]: v for v in old}
+    feed_items = []
     for f in sorted(feed, key=lambda x: x["published"], reverse=True):
-        v = by_id.get(f["id"])
+        v = dict(by_id.get(f["id"]) or {"id": f["id"], "t": titre_propre(f["title"]), "d": "", "v": ""})
         recent = now - f["published"] < timedelta(hours=6)
-        if v is None:
-            v = {"id": f["id"], "t": titre_propre(f["title"]), "d": "", "v": "", "p": date_fr(f["published"])}
-            nouveaux.append(v)
-            changed = True
-        # vues à jour (sauf pendant un direct, où l'admin peut afficher « en direct »)
-        new_v = vues(f["views"]) if f["views"] else v.get("v", "")
         if v.get("d") == "Direct" and not recent:
             v["d"] = ""          # le direct est terminé : retirer le badge
-            changed = True
-        if v.get("d") != "Direct" and new_v and v.get("v") != new_v:
-            v["v"] = new_v
-            changed = True
-        if not v.get("p"):
-            v["p"] = date_fr(f["published"])
-            changed = True
-    if nouveaux:
-        videos = nouveaux + videos
-    content["videos"] = videos[:MAX_VIDEOS]
-    return changed or len(videos) > MAX_VIDEOS
+        if v.get("d") != "Direct" and f["views"]:
+            v["v"] = vues(f["views"])
+        v["p"] = v.get("p") or date_fr(f["published"])
+        v["pub"] = f["published"].isoformat()
+        feed_items.append(v)
+    in_feed = {v["id"] for v in feed_items}
+    new = (feed_items + [v for v in old if v["id"] not in in_feed])[:MAX_VIDEOS]
+    changed = new != old
+    content["videos"] = new
+    return changed
 
 
 def main():
