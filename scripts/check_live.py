@@ -13,6 +13,7 @@ from datetime import datetime, timezone, timedelta
 
 CHANNEL_ID = "UCvR3Xm4lGRN0cYNV1bCI_qA"
 URL = f"https://www.youtube.com/channel/{CHANNEL_ID}/live"
+FEED = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 
 
@@ -51,6 +52,44 @@ def detect(page):
     return {"state": "none"}
 
 
+def from_watch(page, vid):
+    """Lit l'état d'une page de vidéo précise (watch?v=...)."""
+    if re.search(r'"isLiveNow"\s*:\s*true', page):
+        s = re.search(r'"startTimestamp"\s*:\s*"([^"]+)"', page)
+        st = "live"
+    else:
+        m = re.search(r'"scheduledStartTime"\s*:\s*"(\d+)"', page) or re.search(r'"upcomingEventData"\s*:\s*\{\s*"startTime"\s*:\s*"(\d+)"', page)
+        if not m:
+            return None
+        s, st = m, "upcoming"
+    t = re.search(r'<meta name="title" content="([^"]*)"', page)
+    title = re.sub(r"\s*\(\s*[\w./ -]*\d{4}\s*\)\s*$", "", html.unescape(t.group(1)).strip()) if t else ""
+    start = (s.group(1) if st == "live" else iso(s.group(1))) if s else None
+    return {"state": st, "id": vid, "title": title, "start": start}
+
+
+def from_feed(now):
+    """Plan B : regarde les vidéos les plus récentes de la chaîne une par une."""
+    import xml.etree.ElementTree as ET
+    ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+    root = ET.fromstring(fetch(FEED))
+    found = []
+    for e in root.findall("a:entry", ns)[:4]:
+        vid = e.findtext("yt:videoId", namespaces=ns)
+        pub = datetime.fromisoformat(e.findtext("a:published", namespaces=ns))
+        if not vid or now - pub > timedelta(days=8):
+            continue
+        r = from_watch(fetch(f"https://www.youtube.com/watch?v={vid}"), vid)
+        print(f"  vidéo {vid} : {r['state'] if r else 'terminée / normale'}")
+        if r:
+            found.append(r)
+    live = [r for r in found if r["state"] == "live"]
+    if live:
+        return live[0]
+    up = sorted((r for r in found if r["state"] == "upcoming" and r.get("start")), key=lambda r: r["start"])
+    return up[0] if up else {"state": "none"}
+
+
 def date_fr(dt):
     return f"{'1er' if dt.day == 1 else dt.day} {MOIS[dt.month - 1]} {dt.year}"
 
@@ -84,15 +123,27 @@ def apply(old, found, content, now):
 
 def main():
     live_path, content_path = (sys.argv[1:3] + ["live.json", "content.json"][len(sys.argv[1:3]):])[:2]
-    try:
-        found = detect(fetch(URL))
-    except Exception as e:
-        print(f"YouTube indisponible : {e}")
-        return 0
-    if found is None:
-        print("Page YouTube illisible (consentement ou contrôle anti-robot) : état inchangé.")
-        return 0
     now = datetime.now(timezone.utc)
+    found = None
+    try:
+        page = fetch(URL)
+        c = re.search(r'<link rel="canonical" href="([^"]+)"', page)
+        print(f"Page /live : {len(page)} octets, canonical = {c.group(1) if c else 'absent'}")
+        found = detect(page)
+    except Exception as e:
+        print(f"Page /live indisponible : {e}")
+    if not found or found["state"] != "live":
+        try:
+            print("Vérification des dernières vidéos…")
+            fb = from_feed(now)
+            if fb["state"] == "live" or not found or (found["state"] == "none" and fb["state"] == "upcoming"):
+                found = fb
+        except Exception as e:
+            print(f"Flux YouTube indisponible : {e}")
+    if found is None:
+        print("YouTube illisible : état inchangé.")
+        return 0
+    print("Résultat :", found.get("state"), found.get("id", ""))
     try:
         old = json.load(open(live_path, encoding="utf-8"))
     except Exception:
