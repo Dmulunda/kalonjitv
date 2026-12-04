@@ -38,17 +38,14 @@ def detect(page):
     canon = m.group(1) if m else ""
     v = (re.search(r"watch\?v=([\w-]{11})", canon)
          or re.search(r'<meta property="og:url" content="[^"]*watch\?v=([\w-]{11})', page)
-         or re.search(r'"videoDetails"\s*:\s*\{\s*"videoId"\s*:\s*"([\w-]{11})"', page))
+         or re.search(r'"videoDetails"\s*:\s*\{\s*"videoId"\s*:\s*"([\w-]{11})"', page)
+         or re.search(r'"currentVideoEndpoint"\s*:\s*\{.{0,400}?/watch\?v=([\w-]{11})', page, re.S))
     if not v:
         if "/channel/" in canon or "/@" in canon:
             return {"state": "none"}     # la page renvoie vers la chaîne : pas de direct
         return None                      # page illisible (consentement / anti-robot)
     vid = v.group(1)
-    t = (re.search(r'<meta name="title" content="([^"]*)"', page)
-         or re.search(r'"videoDetails"\s*:\s*\{[^{}]*?"title"\s*:\s*"([^"]*)"', page)
-         or re.search(r'<title>(.*?)(?: - YouTube)?</title>', page))
-    title = html.unescape(t.group(1)).strip() if t else ""
-    title = re.sub(r"\s*\(\s*[\w./ -]*\d{4}\s*\)\s*$", "", title)
+    title = page_title(page)
     if is_live_now(page):
         s = re.search(r'"startTimestamp"\s*:\s*"([^"]+)"', page)
         return {"state": "live", "id": vid, "title": title, "start": s.group(1) if s else None}
@@ -56,6 +53,23 @@ def detect(page):
     if s:
         return {"state": "upcoming", "id": vid, "title": title, "start": iso(s.group(1))}
     return {"state": "none"}
+
+
+TITLE_PATTERNS = [
+    r'<meta name="title" content="([^"]+)"',
+    r'"videoDetails"\s*:\s*\{[^{}]*?"title"\s*:\s*"([^"]+)"',
+    r'"videoPrimaryInfoRenderer"\s*:\s*\{\s*"title"\s*:\s*\{\s*"runs"\s*:\s*\[\s*\{\s*"text"\s*:\s*"([^"]+)"',
+    r'<title>([^<]*?)(?: - YouTube)?</title>',
+]
+
+
+def page_title(page):
+    for p in TITLE_PATTERNS:
+        m = re.search(p, page)
+        if m and m.group(1).strip(" -"):
+            t = html.unescape(m.group(1)).replace("\\u0026", "&").strip()
+            return re.sub(r"\s*\(\s*[\w./ -]*\d{4}\s*\)\s*$", "", t)
+    return ""
 
 
 def video_details(page):
@@ -71,8 +85,14 @@ def video_details(page):
     return (v.group(1) if v else None), seg
 
 
+PRIMARY_LIVE = re.compile(
+    r'"videoPrimaryInfoRenderer"\s*:\s*\{.{0,2500}?"videoViewCountRenderer"\s*:\s*\{.{0,800}?"isLive"\s*:\s*true', re.S)
+
+
 def is_live_now(page):
     if re.search(r'"isLiveNow"\s*:\s*true', page):
+        return True
+    if PRIMARY_LIVE.search(page):         # version servie aux serveurs : compteur « en cours » de la vidéo principale
         return True
     _, seg = video_details(page)
     return bool(re.search(r'"isLive"\s*:\s*true', seg))
@@ -88,9 +108,7 @@ def from_watch(page, vid):
         if not m:
             return None
         s, st = m, "upcoming"
-    t = (re.search(r'<meta name="title" content="([^"]*)"', page)
-         or re.search(r'"videoDetails"\s*:\s*\{[^{}]*?"title"\s*:\s*"([^"]*)"', page))
-    title = re.sub(r"\s*\(\s*[\w./ -]*\d{4}\s*\)\s*$", "", html.unescape(t.group(1)).strip()) if t else ""
+    title = page_title(page)
     start = (s.group(1) if st == "live" else iso(s.group(1))) if s else None
     return {"state": st, "id": vid, "title": title, "start": start}
 
