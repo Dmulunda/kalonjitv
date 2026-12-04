@@ -457,8 +457,13 @@ const drawLive=()=>{
     bar.className='livebar';bar.innerHTML='';nav&&nav.classList.remove('on');cd.hidden=true;$('#liveh').textContent='Regarder en direct';
     setEmbed(`https://www.youtube.com/embed/live_stream?channel=${CHANNEL_ID}`);
   }};
-const pollLive=()=>fetch('live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
-  if(!d)return;const k=JSON.stringify(d);if(k!==JSON.stringify(L)){L=d;drawLive();}}).catch(()=>{});
+/* sécurité : un bandeau trop ancien est masqué (si la vérification automatique s'arrête) */
+const stale=(d,mod)=>{const now=Date.now(),H=3600e3;
+  if(d.state==='live'){const t=d.start?Date.parse(d.start):mod;return t&&now-t>4*H;}
+  if(d.state==='upcoming'&&d.start)return now-Date.parse(d.start)>3*H;
+  return false;};
+const pollLive=()=>fetch('live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json().then(d=>[d,Date.parse(r.headers.get('last-modified')||'')||0]):[null,0]).then(([d,mod])=>{
+  if(!d)return;if(stale(d,mod))d={state:'none'};const k=JSON.stringify(d);if(k!==JSON.stringify(L)){L=d;drawLive();}}).catch(()=>{});
 drawLive();pollLive();setInterval(pollLive,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollLive();});
 }
