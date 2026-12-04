@@ -44,10 +44,12 @@ def detect(page):
             return {"state": "none"}     # la page renvoie vers la chaîne : pas de direct
         return None                      # page illisible (consentement / anti-robot)
     vid = v.group(1)
-    t = re.search(r'<meta name="title" content="([^"]*)"', page) or re.search(r'<title>(.*?)(?: - YouTube)?</title>', page)
+    t = (re.search(r'<meta name="title" content="([^"]*)"', page)
+         or re.search(r'"videoDetails"\s*:\s*\{[^{}]*?"title"\s*:\s*"([^"]*)"', page)
+         or re.search(r'<title>(.*?)(?: - YouTube)?</title>', page))
     title = html.unescape(t.group(1)).strip() if t else ""
     title = re.sub(r"\s*\(\s*[\w./ -]*\d{4}\s*\)\s*$", "", title)
-    if re.search(r'"isLiveNow"\s*:\s*true', page):
+    if is_live_now(page):
         s = re.search(r'"startTimestamp"\s*:\s*"([^"]+)"', page)
         return {"state": "live", "id": vid, "title": title, "start": s.group(1) if s else None}
     s = re.search(r'"scheduledStartTime"\s*:\s*"(\d+)"', page) or re.search(r'"upcomingEventData"\s*:\s*\{\s*"startTime"\s*:\s*"(\d+)"', page)
@@ -56,9 +58,29 @@ def detect(page):
     return {"state": "none"}
 
 
+def video_details(page):
+    """Bloc « videoDetails » de la vidéo principale (avant sa longue description)."""
+    i = page.find('"videoDetails"')
+    if i < 0:
+        return None, ""
+    seg = page[i:i + 6000]
+    j = seg.find('"shortDescription"')
+    if j > 0:
+        seg = seg[:j]
+    v = re.search(r'"videoId"\s*:\s*"([\w-]{11})"', seg)
+    return (v.group(1) if v else None), seg
+
+
+def is_live_now(page):
+    if re.search(r'"isLiveNow"\s*:\s*true', page):
+        return True
+    _, seg = video_details(page)
+    return bool(re.search(r'"isLive"\s*:\s*true', seg))
+
+
 def from_watch(page, vid):
     """Lit l'état d'une page de vidéo précise (watch?v=...)."""
-    if re.search(r'"isLiveNow"\s*:\s*true', page):
+    if is_live_now(page):
         s = re.search(r'"startTimestamp"\s*:\s*"([^"]+)"', page)
         st = "live"
     else:
@@ -66,7 +88,8 @@ def from_watch(page, vid):
         if not m:
             return None
         s, st = m, "upcoming"
-    t = re.search(r'<meta name="title" content="([^"]*)"', page)
+    t = (re.search(r'<meta name="title" content="([^"]*)"', page)
+         or re.search(r'"videoDetails"\s*:\s*\{[^{}]*?"title"\s*:\s*"([^"]*)"', page))
     title = re.sub(r"\s*\(\s*[\w./ -]*\d{4}\s*\)\s*$", "", html.unescape(t.group(1)).strip()) if t else ""
     start = (s.group(1) if st == "live" else iso(s.group(1))) if s else None
     return {"state": st, "id": vid, "title": title, "start": start}
