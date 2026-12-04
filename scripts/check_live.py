@@ -23,7 +23,9 @@ def fetch(url):
         "Accept-Language": "fr-FR,fr;q=0.9,en;q=0.8",
         "Cookie": "CONSENT=YES+cb; SOCS=CAI",
     })
-    return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    text = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+    # selon la version servie, les données JSON sont parfois échappées (\" au lieu de ")
+    return text.replace('\\"', '"').replace("\\u0026", "&")
 
 
 def iso(ts):
@@ -33,12 +35,14 @@ def iso(ts):
 def detect(page):
     """Analyse la page /live. Retourne un dict d'état, ou None si la page est illisible."""
     m = re.search(r'<link rel="canonical" href="([^"]+)"', page)
-    if not m:
-        return None                      # page de consentement / anti-robot : on ne sait pas
-    canon = m.group(1)
-    v = re.search(r"watch\?v=([\w-]{11})", canon)
+    canon = m.group(1) if m else ""
+    v = (re.search(r"watch\?v=([\w-]{11})", canon)
+         or re.search(r'<meta property="og:url" content="[^"]*watch\?v=([\w-]{11})', page)
+         or re.search(r'"videoDetails"\s*:\s*\{\s*"videoId"\s*:\s*"([\w-]{11})"', page))
     if not v:
-        return {"state": "none"}         # la page renvoie vers la chaîne : pas de direct
+        if "/channel/" in canon or "/@" in canon:
+            return {"state": "none"}     # la page renvoie vers la chaîne : pas de direct
+        return None                      # page illisible (consentement / anti-robot)
     vid = v.group(1)
     t = re.search(r'<meta name="title" content="([^"]*)"', page) or re.search(r'<title>(.*?)(?: - YouTube)?</title>', page)
     title = html.unescape(t.group(1)).strip() if t else ""
@@ -128,7 +132,8 @@ def main():
     try:
         page = fetch(URL)
         c = re.search(r'<link rel="canonical" href="([^"]+)"', page)
-        print(f"Page /live : {len(page)} octets, canonical = {c.group(1) if c else 'absent'}")
+        marks = {k: page.count(k) for k in ('"isLiveNow":true', '"isLive":true', '"scheduledStartTime"', '"videoDetails"', 'og:url')}
+        print(f"Page /live : {len(page)} octets, canonical = {c.group(1) if c else 'absent'}, repères = {marks}")
         found = detect(page)
     except Exception as e:
         print(f"Page /live indisponible : {e}")
