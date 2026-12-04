@@ -24,6 +24,11 @@ Ensuite, la page propose de créer un **code court** (au moins 4 chiffres) : sur
 
 Chaque modification est publiée sur le site en environ une minute.
 
+## Direct et compte à rebours
+- Toutes les 5 minutes environ, GitHub vérifie la page « live » de la chaîne YouTube (`scripts/check_live.py`) et met à jour `live.json`.
+- En direct : bandeau rouge « EN DIRECT » en haut du site et lecteur du direct. Direct programmé sur YouTube : bandeau doré avec compte à rebours.
+- Dans l'espace admin, onglet **● Direct** : afficher « EN DIRECT » tout de suite, annoncer un direct (compte à rebours) ou retirer le bandeau.
+
 ## Modifier le contenu
 Le contenu est dans `content.json` (géré par l'espace admin) :
 - `SOCIAL` — liens des réseaux sociaux (ajouter le WhatsApp ici)

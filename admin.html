@@ -117,11 +117,39 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 
   <section id="app" class="hidden">
     <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="live" aria-selected="false">● Direct</button>
       <button role="tab" data-tab="gallery" aria-selected="true">Galerie</button>
       <button role="tab" data-tab="articles" aria-selected="false">Articles &amp; idées</button>
       <button role="tab" data-tab="videos" aria-selected="false">Émissions</button>
       <button role="tab" data-tab="social" aria-selected="false">Réseaux sociaux</button>
     </nav>
+
+    <!-- DIRECT -->
+    <div data-panel="live" class="hidden">
+      <div class="card">
+        <h2>État du direct</h2>
+        <p class="help" id="lvNow">…</p>
+        <p class="help" style="font-size:14px">Le site vérifie YouTube toutes les 5 minutes environ : un direct ou un direct programmé sur YouTube s'affiche tout seul. Utilisez cette page pour l'afficher tout de suite, ou pour annoncer un direct qui n'est pas encore programmé sur YouTube.</p>
+        <div class="actions"><button class="btn danger" id="lvStop" type="button">Retirer le bandeau</button></div>
+      </div>
+      <div class="card">
+        <h2>Annoncer un direct (compte à rebours)</h2>
+        <div class="row">
+          <div><label for="lvDate">Date</label><input id="lvDate" type="date"></div>
+          <div><label for="lvTime">Heure (heure de cet appareil)</label><input id="lvTime" type="time" value="14:00"></div>
+        </div>
+        <label for="lvT">Titre (facultatif)</label><input id="lvT" placeholder="Ex. : Grande émission spéciale">
+        <label for="lvU">Lien YouTube du direct programmé (facultatif)</label><input id="lvU" placeholder="https://www.youtube.com/watch?v=…">
+        <div class="actions"><button class="btn" id="lvAnnounce" type="button">Afficher le compte à rebours</button></div>
+      </div>
+      <div class="card">
+        <h2>Je suis en direct maintenant</h2>
+        <label for="lvT2">Titre (facultatif)</label><input id="lvT2">
+        <label for="lvU2">Lien YouTube du direct (facultatif)</label><input id="lvU2" placeholder="https://www.youtube.com/watch?v=…">
+        <div class="actions"><button class="btn" id="lvGo" type="button" style="background:#d8161c;color:#fff">● Afficher « EN DIRECT »</button></div>
+        <p class="help" style="font-size:14px;margin-top:10px">Le bandeau rouge reste 4 heures, ou jusqu'à ce que YouTube indique la fin du direct.</p>
+      </div>
+    </div>
 
     <!-- GALERIE -->
     <div data-panel="gallery">
@@ -203,6 +231,11 @@ const gh=async(path,opt={})=>{
 const b64enc=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(s);};
 const b64dec=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g,'')),c=>c.charCodeAt(0)));
 
+let LV={state:'none'},lvSha=null;
+const loadLive=async()=>{try{const f=await gh(`/contents/live.json?ref=${BRANCH}&t=${Date.now()}`);lvSha=f.sha;LV=JSON.parse(b64dec(f.content));}catch(e){if(e.status!==404)throw e;LV={state:'none'};lvSha=null;}};
+const saveLive=async(obj,msg)=>{const body={message:msg,content:b64enc(JSON.stringify(obj,null,1)+'\n'),branch:BRANCH};if(lvSha)body.sha=lvSha;
+  try{const r=await gh('/contents/live.json',{method:'PUT',body:JSON.stringify(body)});lvSha=r.content.sha;LV=obj;}
+  catch(e){if(e.status===409||e.status===422){await loadLive();drawLiveAdmin();say('L\'état du direct venait de changer : vérifiez puis réessayez.',1);}throw e;}};
 const loadContent=async()=>{const f=await gh(`/contents/content.json?ref=${BRANCH}&t=${Date.now()}`);sha=f.sha;C=JSON.parse(b64dec(f.content));
   for(const k of ['social','videos','articles','gallery'])if(!Array.isArray(C[k]))C[k]=[];};
 const saveContent=async(msg)=>{
@@ -219,7 +252,7 @@ const published=()=>say('Publié ✓ Visible sur le site dans environ une minute
 const start=async()=>{
   const repo=await gh('');
   if(!repo.permissions||!repo.permissions.push)throw new Error("Cette clé ne peut pas modifier le site (permission Contents : Read and write manquante).");
-  await loadContent();};
+  await loadContent();await loadLive();};
 /* code court : la clé GitHub est chiffrée (AES-GCM, clé dérivée du code par PBKDF2) et gardée sur cet appareil */
 const B64=u=>btoa(String.fromCharCode(...u)),UNB64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const kdf=async(pin,salt)=>crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},
@@ -268,10 +301,29 @@ document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',()
   document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));}));
 document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>busy(b,async()=>{collectEdits();await saveContent('Admin : mise à jour du contenu');published();renderAll();})));
 
-const renderAll=()=>{drawGal();drawArts();drawVids();drawSocial();};
+const renderAll=()=>{drawLiveAdmin();drawGal();drawArts();drawVids();drawSocial();};
 const collectEdits=()=>{
   document.querySelectorAll('[data-cap]').forEach(i=>{C.gallery[i.dataset.cap].c=i.value.trim();});
   document.querySelectorAll('[data-soc]').forEach(i=>{const [n,k]=i.dataset.soc.split(':');C.social[n][k]=i.value.trim();});};
+
+/* ---- DIRECT ---- */
+const fmtWhen=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}};
+const drawLiveAdmin=()=>{const s=LV.state,src=LV.source==='admin'?' (réglé ici)':' (détecté sur YouTube)';
+  $('#lvNow').innerHTML=s==='live'?`<strong style="color:#ff6b6b">● En direct</strong>${src} — ${esc(LV.title||'')}`
+   :s==='upcoming'?`<strong style="color:var(--gold)">Compte à rebours</strong>${src} — ${esc(fmtWhen(LV.start))} ${LV.title?'· '+esc(LV.title):''}`
+   :'Aucun direct affiché sur le site pour le moment.';
+  $('#lvStop').classList.toggle('hidden',s==='none');};
+{const d=new Date();$('#lvDate').value=d.toISOString().slice(0,10);}
+$('#lvAnnounce').addEventListener('click',()=>{const d=$('#lvDate').value,t=$('#lvTime').value;if(!d||!t){say('Choisissez la date et l\'heure.',1);return;}
+  const start=new Date(`${d}T${t}`);if(isNaN(start)||start<Date.now()){say('Choisissez une date et une heure à venir.',1);return;}
+  const u=$('#lvU').value.trim(),id=u?ytId(u):null;if(u&&!id){say('Lien YouTube non reconnu.',1);return;}
+  const obj={state:'upcoming',title:$('#lvT').value.trim(),start:start.toISOString(),source:'admin',until:new Date(start.getTime()+3*3600e3).toISOString()};if(id)obj.id=id;
+  busy(null,async()=>{await saveLive(obj,'Admin : direct annoncé');drawLiveAdmin();published();});});
+$('#lvGo').addEventListener('click',()=>{const u=$('#lvU2').value.trim(),id=u?ytId(u):null;if(u&&!id){say('Lien YouTube non reconnu.',1);return;}
+  const now=new Date();const obj={state:'live',title:$('#lvT2').value.trim(),start:now.toISOString(),source:'admin',until:new Date(now.getTime()+4*3600e3).toISOString()};if(id)obj.id=id;
+  busy(null,async()=>{await saveLive(obj,'Admin : en direct');drawLiveAdmin();published();});});
+$('#lvStop').addEventListener('click',e=>{const t=e.target;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Retirer le bandeau'},4000);return;}
+  busy(t,async()=>{await saveLive({state:'none'},'Admin : bandeau du direct retiré');drawLiveAdmin();published();});});
 
 /* ---- GALERIE ---- */
 const resize=file=>new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();

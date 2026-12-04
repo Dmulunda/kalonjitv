@@ -160,6 +160,22 @@ dialog{border:0;border-radius:14px;padding:0;max-width:min(720px,94vw);backgroun
 dialog::backdrop{background:#000b}
 dialog article{padding:28px}
 dialog .x{float:right;background:var(--blk);color:var(--gold);border:0;border-radius:999px;min-height:44px;padding:0 16px;font:700 14px Roboto,Arial,sans-serif;cursor:pointer}
+/* bandeau direct / compte à rebours */
+.livebar{display:none}
+.livebar.on{display:block}
+.livebar a{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(5vw,16px);text-decoration:none;color:#fff;font-weight:700}
+.livebar.live a{background:#d8161c}
+.livebar.up a{background:var(--gold);color:#111}
+.livebar .lbl{display:inline-flex;align-items:center;gap:8px;font:900 15px Roboto,Arial,sans-serif;letter-spacing:.04em;white-space:nowrap}
+.livebar.live .lbl::before{content:"";width:11px;height:11px;border-radius:50%;background:#fff}
+@media(prefers-reduced-motion:no-preference){.livebar.live .lbl::before{animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}}
+.livebar .tt{flex:1 1 240px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.livebar .cd{font:900 22px Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.livebar .go{white-space:nowrap;border-radius:999px;padding:6px 14px;background:#ffffff26}
+.livebar.up .go{background:#11111118}
+@media(max-width:600px){.livebar .tt{flex-basis:100%;order:3;white-space:normal}.livebar .cd{font-size:19px}}
+.navlive.on{color:#fff;background:#d8161c;border-radius:8px}
+.countdown{font:900 clamp(30px,5vw,46px) Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--gtext);margin:0 0 14px}
 /* app + QR */
 .app{background:#03050f;color:#fff}
 .app h2{color:#fff}.app .lead{color:#c9cfe3}
@@ -202,7 +218,7 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
     <a class="navlive" href="#direct">En direct</a><a href="#videos">Vidéos</a><a href="#coffre">Coffre vidéo</a><a href="#galerie">Galerie</a><a href="#articles">Articles &amp; idées</a><a href="#application">Application</a><a href="#apropos">À propos</a>
   </div>
   <a class="btn gold" href="https://www.youtube.com/@KALONJITV?sub_confirmation=1">S'abonner</a>
-</div></nav>
+</div><div class="livebar" id="livebar" role="status" aria-live="polite"></div></nav>
 
 <header class="hero" id="accueil">
   <svg class="bigseal" viewBox="0 0 100 100" aria-hidden="true"><use href="#ktv"/></svg>
@@ -226,7 +242,8 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
 <section class="band live" id="direct"><div class="wrap two">
   <div>
     <div class="dot">Direct</div>
-    <h2>Regarder en direct</h2>
+    <h2 id="liveh">Regarder en direct</h2>
+    <p class="countdown" id="livecd" hidden></p>
     <p class="lead">Kalonji TV diffuse presque chaque jour, en même temps sur YouTube et sur Facebook. Quand une émission est en cours, elle s'affiche ici ; sinon, le lecteur montre la dernière émission annoncée.</p>
     <div class="cta2">
       <a class="btn gold" href="https://www.youtube.com/@KALONJITV/live">Direct sur YouTube</a>
@@ -345,8 +362,7 @@ const drawTop=()=>{
     ?`<a class="soc" href="${esc(s.u)}"><b>${esc(s.n)}</b><span>${esc(s.h)}</span><small>${esc(s.f||'Suivre')}</small></a>`
     :`<div class="soc off"><b>${esc(s.n)}</b><span>${esc(s.h)}</span><small>Bientôt disponible</small></div>`).join('');};
 /* direct : lecteur YouTube intégré seulement sur le site en ligne */
-if(location.protocol==='https:'&&(location.hostname.endsWith(SITE_DOMAIN)||location.hostname.endsWith('github.io'))){
-  $('#livebox').innerHTML=`<iframe src="https://www.youtube.com/embed/live_stream?channel=${CHANNEL_ID}" title="Kalonji TV en direct" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;}
+
 
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 let shown=8;
@@ -393,6 +409,39 @@ $('#iosx').addEventListener('click',()=>$('#ios').close());
 addEventListener('appinstalled',()=>inst.classList.remove('on'));
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 $('#copyurl').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('https://dmulunda.github.io/kalonjitv/');$('#copied').textContent='Lien copié !'}catch(e){$('#copied').textContent='dmulunda.github.io/kalonjitv'}});
+/* direct et compte à rebours : live.json est mis à jour toutes les 5 min par GitHub, ou depuis l'espace admin */
+let L={state:'none'},tick=null;
+const hosted=location.protocol==='https:'&&(location.hostname.endsWith(SITE_DOMAIN)||location.hostname.endsWith('github.io'));
+const pad=n=>String(n).padStart(2,'0');
+const left=ms=>{if(ms<=0)return null;const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+' j ':'')+pad(h)+':'+pad(m)+':'+pad(s%60);};
+const whenFr=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+let shownEmbed='';
+const setEmbed=src=>{if(!hosted||src===shownEmbed)return;shownEmbed=src;$('#livebox').innerHTML=`<iframe src="${src}" title="Kalonji TV en direct" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;};
+const drawLive=()=>{
+  const bar=$('#livebar'),nav=document.querySelector('.navlive'),cd=$('#livecd');clearInterval(tick);
+  const url=L.id?yt(L.id):'https://www.youtube.com/@KALONJITV/live';
+  const start=L.start?new Date(L.start).getTime():0;
+  if(L.state==='live'){
+    bar.className='livebar on live';
+    bar.innerHTML=`<a href="${esc(url)}"><span class="lbl">EN DIRECT</span><span class="tt">${esc(L.title||'Kalonji TV est en direct maintenant')}</span><span class="go">Regarder ›</span></a>`;
+    nav&&nav.classList.add('on');$('#liveh').textContent='En direct maintenant';cd.hidden=true;
+    setEmbed(L.id?`https://www.youtube.com/embed/${encodeURIComponent(L.id)}?autoplay=1&mute=1`:`https://www.youtube.com/embed/live_stream?channel=${CHANNEL_ID}`);
+  }else if(L.state==='upcoming'&&start){
+    const upd=()=>{const t=left(start-Date.now());
+      bar.className='livebar on up';
+      bar.innerHTML=`<a href="${esc(url)}"><span class="lbl">PROCHAIN DIRECT</span><span class="cd">${t?esc(t):'Ça commence…'}</span><span class="tt">${esc(L.title||'')}${L.title?' · ':''}${esc(whenFr(L.start))}</span><span class="go">${L.id?'Me rappeler ›':'Chaîne YouTube ›'}</span></a>`;
+      cd.hidden=false;cd.textContent=t?'Dans '+t:'Le direct va commencer…';};
+    upd();tick=setInterval(upd,1000);
+    nav&&nav.classList.remove('on');$('#liveh').textContent='Prochain direct';
+    if(L.id)setEmbed(`https://www.youtube.com/embed/${encodeURIComponent(L.id)}`);
+  }else{
+    bar.className='livebar';bar.innerHTML='';nav&&nav.classList.remove('on');cd.hidden=true;$('#liveh').textContent='Regarder en direct';
+    setEmbed(`https://www.youtube.com/embed/live_stream?channel=${CHANNEL_ID}`);
+  }};
+const pollLive=()=>fetch('live.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+  if(!d)return;const k=JSON.stringify(d);if(k!==JSON.stringify(L)){L=d;drawLive();}}).catch(()=>{});
+drawLive();pollLive();setInterval(pollLive,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollLive();});
 }
 </script>
 </body>
