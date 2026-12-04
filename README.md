@@ -29,6 +29,10 @@ Chaque modification est publiée sur le site en environ une minute.
 - En direct : bandeau rouge « EN DIRECT » en haut du site et lecteur du direct. Direct programmé sur YouTube : bandeau doré avec compte à rebours.
 - Dans l'espace admin, onglet **● Direct** : afficher « EN DIRECT » tout de suite, annoncer un direct (compte à rebours) ou retirer le bandeau.
 
+## Messages des visiteurs
+Le formulaire « Nous écrire » enregistre les messages dans une base Supabase appartenant à la chaîne ; ils se lisent dans l'espace admin, onglet **Messages** (lu / non lu, archiver, supprimer, répondre par courriel ou WhatsApp).
+Mise en service : voir `supabase/README-SETUP.md`. Tant que la base n'est pas branchée, le formulaire affiche « Bientôt disponible ».
+
 ## Modifier le contenu
 Le contenu est dans `content.json` (géré par l'espace admin) :
 - `SOCIAL` — liens des réseaux sociaux (ajouter le WhatsApp ici)

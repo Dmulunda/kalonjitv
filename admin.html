@@ -18,7 +18,8 @@ a{color:var(--gold)}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:calc(12px + env(safe-area-inset-top)) max(4vw,16px) 12px;background:#03050f;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:5}
 header img{width:40px;height:40px;border-radius:8px}
 header h1{font:900 20px Roboto,sans-serif;margin:0;flex:1}
-@media(max-width:520px){header h1{font-size:16px}header h1 span{display:none}}
+@media(max-width:520px){header h1{font-size:16px}header h1 span{display:none}header .btn.sm{padding:0 10px;font-size:13px}}
+header h1{min-width:max-content}
 main{max-width:980px;margin:0 auto;padding:24px max(4vw,16px) 80px}
 h2{font:900 26px/1.1 Roboto,sans-serif;margin:0 0 6px}
 h3{font:700 18px Roboto,sans-serif;margin:0 0 10px}
@@ -57,6 +58,16 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 .hidden{display:none!important}
 .steps{color:var(--mut);padding-left:20px;margin:8px 0 0}.steps li{margin:6px 0}
 .steps b{color:var(--ink)}
+.badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:#d8161c;color:#fff;font-size:12px;margin-left:4px}
+.msg{background:#060a18;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.msg.unread{border-color:var(--gold);box-shadow:inset 4px 0 0 var(--gold)}
+.msg .hd{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.msg .hd strong{font-size:17px}.msg .hd small{color:var(--mut)}
+.msg .ct{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0;font-size:15px}
+.msg .body{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 4px;line-height:1.55}
+.msg .actions{margin-top:10px}
+.mfilter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mfilter button[aria-pressed=true]{background:var(--gold);color:#111;box-shadow:none}
 .soc{display:grid;grid-template-columns:110px repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin-bottom:8px}
 .soc b{font-weight:900}
 @media(max-width:640px){.soc{grid-template-columns:1fr}.soc b{margin-top:10px}}
@@ -117,12 +128,36 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 
   <section id="app" class="hidden">
     <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="messages" aria-selected="false">Messages <span class="badge hidden" id="mBadge"></span></button>
       <button role="tab" data-tab="live" aria-selected="false">● Direct</button>
       <button role="tab" data-tab="gallery" aria-selected="true">Galerie</button>
       <button role="tab" data-tab="articles" aria-selected="false">Articles &amp; idées</button>
       <button role="tab" data-tab="videos" aria-selected="false">Émissions</button>
       <button role="tab" data-tab="social" aria-selected="false">Réseaux sociaux</button>
     </nav>
+
+    <!-- MESSAGES -->
+    <div data-panel="messages" class="hidden">
+      <div class="card hidden" id="mSetup">
+        <h2>Messages des visiteurs</h2>
+        <p class="help">La boîte de réception n'est pas encore branchée. Quand la base de messages de la chaîne est créée (voir <a href="https://github.com/Dmulunda/kalonjitv/blob/main/supabase/README-SETUP.md" target="_blank" rel="noopener">le guide</a>), collez ici son adresse. Le formulaire « Nous écrire » du site s'activera en même temps.</p>
+        <label for="mApi">Adresse des fonctions Supabase</label>
+        <input id="mApi" placeholder="https://xxxxxxxx.supabase.co/functions/v1">
+        <div class="actions"><button class="btn" id="mApiSave" type="button">Enregistrer et activer</button></div>
+      </div>
+      <div class="card hidden" id="mBox">
+        <div class="actions" style="margin:0 0 12px;justify-content:space-between"><h2 style="margin:0">Messages <small id="mCount" style="font:500 15px Roboto;color:var(--mut)"></small></h2><button class="btn ghost sm" id="mRefresh" type="button">Actualiser</button></div>
+        <div class="mfilter" role="group" aria-label="Filtre">
+          <button class="btn ghost sm" data-view="inbox" aria-pressed="true" type="button">Boîte de réception</button>
+          <button class="btn ghost sm" data-view="unread" aria-pressed="false" type="button">Non lus</button>
+          <button class="btn ghost sm" data-view="archived" aria-pressed="false" type="button">Archivés</button>
+        </div>
+        <ul class="list" id="mList"></ul>
+        <details style="margin-top:18px"><summary style="cursor:pointer;color:var(--mut)">Réglage : adresse de la base de messages</summary>
+          <label for="mApi2">Adresse des fonctions Supabase</label><input id="mApi2">
+          <div class="actions"><button class="btn ghost sm" id="mApiSave2" type="button">Enregistrer</button></div></details>
+      </div>
+    </div>
 
     <!-- DIRECT -->
     <div data-panel="live" class="hidden">
@@ -301,10 +336,46 @@ document.querySelectorAll('[role=tab]').forEach(t=>t.addEventListener('click',()
   document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));}));
 document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>busy(b,async()=>{collectEdits();await saveContent('Admin : mise à jour du contenu');published();renderAll();})));
 
-const renderAll=()=>{drawLiveAdmin();drawGal();drawArts();drawVids();drawSocial();};
+const renderAll=()=>{drawMsgSetup();drawLiveAdmin();drawGal();drawArts();drawVids();drawSocial();};
 const collectEdits=()=>{
   document.querySelectorAll('[data-cap]').forEach(i=>{C.gallery[i.dataset.cap].c=i.value.trim();});
   document.querySelectorAll('[data-soc]').forEach(i=>{const [n,k]=i.dataset.soc.split(':');C.social[n][k]=i.value.trim();});};
+
+/* ---- MESSAGES ---- */
+let mView='inbox',M=[];
+const mApi=()=>((C.settings&&C.settings.messagesApi)||'').replace(/\/+$/,'');
+const mCall=async body=>{const r=await fetch(mApi()+'/messages-admin',{method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(d.error||('Erreur '+r.status));e.status=r.status;throw e;}return d;};
+const drawMsgSetup=()=>{const on=!!mApi();$('#mSetup').classList.toggle('hidden',on);$('#mBox').classList.toggle('hidden',!on);$('#mApi2').value=mApi();if(on)loadMsgs();};
+const setApi=async v=>{v=v.trim().replace(/\/+$/,'');
+  if(v&&!/^https:\/\/[\w.-]+\/functions\/v1$/.test(v)){say('Adresse attendue : https://xxxx.supabase.co/functions/v1',1);return;}
+  C.settings=Object.assign({},C.settings,{messagesApi:v});await saveContent('Admin : adresse de la base de messages');published();drawMsgSetup();};
+$('#mApiSave').addEventListener('click',()=>busy(null,()=>setApi($('#mApi').value)));
+$('#mApiSave2').addEventListener('click',()=>busy(null,()=>setApi($('#mApi2').value)));
+const fmtDate=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}};
+const waLink=p=>{const d=String(p||'').replace(/[^\d]/g,'');return d.length>=8?'https://wa.me/'+d:null;};
+const drawMsgs=()=>{$('#mList').innerHTML=M.length?M.map((m,i)=>{const wa=waLink(m.phone);
+  const subj=encodeURIComponent('Re : votre message à KALONJI TV');
+  return `<li class="msg ${m.is_read?'':'unread'}" style="display:block"><div class="hd"><span class="tag">${esc(m.kind)}</span><strong>${esc(m.name)}</strong><small>${esc(fmtDate(m.created_at))}${m.is_read?'':' · nouveau'}</small></div>
+  <div class="ct">${m.email?`<a href="mailto:${esc(m.email)}?subject=${subj}">${esc(m.email)}</a>`:''}${m.phone?`<span>${esc(m.phone)}</span>${wa?` <a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:''}</div>
+  <div class="body">${esc(m.message)}</div>
+  <div class="actions">${m.email?`<a class="btn sm" href="mailto:${esc(m.email)}?subject=${subj}">Répondre</a>`:''}
+  <button class="btn ghost sm" data-mread="${i}" type="button">${m.is_read?'Marquer non lu':'Marquer lu'}</button>
+  <button class="btn ghost sm" data-march="${i}" type="button">${m.archived?'Désarchiver':'Archiver'}</button>
+  <button class="btn danger sm" data-mdel="${i}" type="button">Supprimer</button></div></li>`;}).join('')
+  :`<li class="empty">${mView==='archived'?'Aucun message archivé.':mView==='unread'?'Aucun message non lu.':'Aucun message pour l\'instant.'}</li>`;};
+const loadMsgs=async()=>{try{const d=await mCall({action:'list',view:mView});M=d.messages||[];
+    $('#mCount').textContent=`· ${d.unread} non lu${d.unread>1?'s':''} sur ${d.total}`;
+    $('#mBadge').textContent=d.unread;$('#mBadge').classList.toggle('hidden',!d.unread);drawMsgs();}
+  catch(e){$('#mList').innerHTML=`<li class="empty">${e.status===401?'Accès refusé par la base de messages (vérifiez GITHUB_REPO).':'Impossible de charger les messages : '+esc(e.message)}</li>`;}};
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{mView=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#mList').innerHTML='<li class="empty">Chargement…</li>';loadMsgs();}));
+$('#mRefresh').addEventListener('click',()=>busy(null,loadMsgs));
+$('#mList').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.mread!=null){const m=M[+t.dataset.mread];busy(t,async()=>{await mCall({action:'update',id:m.id,is_read:!m.is_read});await loadMsgs();});}
+  if(t.dataset.march!=null){const m=M[+t.dataset.march];busy(t,async()=>{await mCall({action:'update',id:m.id,archived:!m.archived,is_read:true});await loadMsgs();say(m.archived?'Message remis dans la boîte de réception.':'Message archivé.');});}
+  if(t.dataset.mdel!=null){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Confirmer ?';setTimeout(()=>{t.dataset.sure='';t.textContent='Supprimer'},4000);return;}
+    const m=M[+t.dataset.mdel];busy(t,async()=>{await mCall({action:'delete',id:m.id});await loadMsgs();say('Message supprimé.');});}});
+setInterval(()=>{if(token&&mApi()&&!document.hidden)loadMsgs();},120000);
 
 /* ---- DIRECT ---- */
 const fmtWhen=iso=>{try{return new Date(iso).toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}};

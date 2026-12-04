@@ -191,6 +191,8 @@ dialog .x{float:right;background:var(--blk);color:var(--gold);border:0;border-ra
 .about .lead{color:#3a2a08}
 .about h2::after{background:var(--blk)}.about h2{color:var(--blk)}
 .about form{display:grid;gap:12px;background:var(--blk);padding:24px;border-radius:12px;color:#fff}
+.about select{width:100%;font:16px Roboto,Arial,sans-serif;border-radius:10px;padding:11px 14px;min-height:44px;background:#ffffff12;border:1.5px solid #ffffff40;color:#fff}.about select option{color:#111}
+.about form{position:relative}
 .about input,.about textarea{background:#ffffff12;border-color:#ffffff40;color:#fff}
 .about input::placeholder,.about textarea::placeholder{color:#cfc8b8}
 .ok{color:var(--gold);font-weight:700;min-height:1.5em}
@@ -317,10 +319,13 @@ footer .brand{color:#fff;font-size:20px}footer .brand svg{width:42px;height:42px
   </div>
   <form id="cform" aria-label="Contact">
     <h3>Nous écrire</h3>
-    <input required placeholder="Nom" aria-label="Nom">
-    <input required type="email" placeholder="Courriel" aria-label="Courriel">
-    <textarea required rows="4" placeholder="Message, information, invitation…" aria-label="Message"></textarea>
-    <button class="btn gold" type="submit">Envoyer</button>
+    <select id="cKind" aria-label="Type de message"><option>Message</option><option>Information / témoignage</option><option>Invitation / interview</option><option>Autre</option></select>
+    <input id="cName" required maxlength="100" placeholder="Nom" aria-label="Nom" autocomplete="name">
+    <input id="cMail" type="email" maxlength="200" placeholder="Courriel" aria-label="Courriel" autocomplete="email">
+    <input id="cPhone" type="tel" maxlength="40" placeholder="Téléphone / WhatsApp (facultatif)" aria-label="Téléphone ou WhatsApp" autocomplete="tel">
+    <textarea id="cMsg" required maxlength="5000" rows="5" placeholder="Votre message, une information, une invitation…" aria-label="Message"></textarea>
+    <input id="cWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <button class="btn gold" id="cSend" type="submit">Envoyer</button>
     <div class="ok" id="cok" aria-live="polite"></div>
   </form>
 </div></section>
@@ -390,9 +395,23 @@ $('#dx').addEventListener('click',()=>dlg.close());
 
 const render=()=>{drawTop();drawVids();drawVault();drawGal();drawArts();};
 render();
-fetch('content.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d){C=Object.assign(C,d);render();}}).catch(()=>{});
+fetch('content.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{if(d){C=Object.assign(C,d);render();formState();}}).catch(()=>{});
 
-$('#cform').addEventListener('submit',e=>{e.preventDefault();$('#cok').textContent="Merci ! Sur le site en ligne, ce message sera transmis par courriel à l'équipe.";e.target.reset();});
+/* formulaire « Nous écrire » : envoyé à la base de messages quand elle est branchée (réglage dans l'admin) */
+const msgApi=()=>((C.settings&&C.settings.messagesApi)||'').replace(/\/+$/,'');
+const formState=()=>{const on=!!msgApi();$('#cSend').disabled=!on;$('#cSend').textContent=on?'Envoyer':'Bientôt disponible';
+  if(!on)$('#cok').textContent='Le formulaire de contact sera activé très bientôt.';else if($('#cok').textContent.startsWith('Le formulaire'))$('#cok').textContent='';};
+formState();
+$('#cform').addEventListener('submit',async e=>{e.preventDefault();if(!msgApi())return;
+  const body={kind:$('#cKind').value,name:$('#cName').value.trim(),email:$('#cMail').value.trim(),phone:$('#cPhone').value.trim(),message:$('#cMsg').value.trim(),website:$('#cWeb').value};
+  if(!body.email&&!body.phone){$('#cok').textContent='Indiquez un courriel ou un téléphone pour qu\'on puisse vous répondre.';return;}
+  $('#cSend').disabled=true;$('#cok').textContent='Envoi…';
+  try{const r=await fetch(msgApi()+'/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok){$('#cok').textContent='Merci ! Votre message a bien été envoyé.';e.target.reset();}
+    else $('#cok').textContent=d.error||'Envoi impossible pour le moment. Réessayez plus tard.';}
+  catch(err){$('#cok').textContent='Pas de connexion. Réessayez plus tard.';}
+  finally{$('#cSend').disabled=false;}});
 /* application : installation Android / iPhone + hors connexion */
 const inst=$('#inst');let deferred=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
